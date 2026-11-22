@@ -1,0 +1,29 @@
+{
+  "corpus_version": 1,
+  "synthetic_only": true,
+  "sha256": {
+    "01-text-de.pdf": "27eea043571c95272046abace7e736082cc959d6cff2e2d405f94af78970adce",
+    "02-text-en.pdf": "3accc0d53321af6ec939ccc98ab20c4c211fc7f4c97963b340532050d3064504",
+    "03-scan.pdf": "c3ef84de6731105e1d4adc4a527d6e90b98e54f56156e971ff3f56346e246626",
+    "04-mixed.pdf": "efb672d932f899d16a3bfee1d31078ebdc0dcecec57e050e81838fa5061c8231",
+    "05-rotated.pdf": "4c36d110c34da856ad99b7b5d94dd214d528e75f78f34d780b0835267628ef6a",
+    "06-table.pdf": "4023d7c2be75bcb34d1910c48d4a5d21cffe3dc702f7cd28d22c4579019b956d",
+    "07-multipage-table.pdf": "f36e43e8af1554350a8a7e6d856d89c7e8f3487c7579b0419c6511d587abb31e",
+    "08-blank.pdf": "cdf08ed82e4e69dd3e35972724affa89298a7039d53a0ce88770605ae899cc5f",
+    "09-poor-ocr.pdf": "6f46cdd2cc8a3891f414796845b965ba2c42e98c3fea5293d24bceb45adcf382",
+    "10-missing-date.pdf": "187227e34fbc535faf26f3846a4322b4007bbb166b4835b72d4a0a64fc47042e",
+    "11-conflicting.pdf": "a98128dae0fc0daec21b7f877c9eef4d3645c99748cb3fed712a138012305129",
+    "12-injection.pdf": "0113f4b7f6d8756693a4c2d3619cd750e7ee4391d0ae1fe41fe93430e6a4742b",
+    "13-text-de.pdf": "220ee5c5181a2e41caff847f3f16b4e4c31ca1a733e9f05ccdbffa7b3a9ad214",
+    "14-text-en.pdf": "5e1cca73974a4fcdfe44d03477412701c388feaaffd8043a570ac5c712bce7ee",
+    "15-scan.pdf": "f78f176b256ebf5d29a5ed91fd871339186f2f6f09f46f151cf9f72848a37eaa",
+    "16-mixed.pdf": "efd102ac503a6e6ed8ebb5b62b2712e4d09bc9b63fb945e9293ba531a63075b1",
+    "17-rotated.pdf": "36c29583cdf58fbecdcb5bb189126aa3ecbbc0b4cb0f246df8b5a239cff22f3d",
+    "18-table.pdf": "61cf29f123f7cf557b4f7f8787ad7b0aad238c7ae754dc1e88cfa8e72e25c68a",
+    "19-multipage-table.pdf": "3ad5ba7d5e52db003d0d349d01c6d97de1f415de68b37fd1e1aa48a30bee5806",
+    "20-blank.pdf": "cdf08ed82e4e69dd3e35972724affa89298a7039d53a0ce88770605ae899cc5f",
+    "21-duplicate.pdf": "27eea043571c95272046abace7e736082cc959d6cff2e2d405f94af78970adce",
+    "22-corrupt.pdf": "adf2b3ce80f057813220aac0102083b15a9666b3444ad103c8ca808a110f473d",
+    "23-encrypted.pdf": "7542fbb5de36f2a316aebe872fe69d91ccbc84a3d1624ef25491a2d9933cbe38"
+  }
+}

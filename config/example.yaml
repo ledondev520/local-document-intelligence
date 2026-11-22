@@ -1,0 +1,15 @@
+# Außerhalb des Repos kopieren; chmod 600; Secrets selbst erzeugen.
+database_url: postgresql+psycopg://ldi:REPLACE@127.0.0.1:5433/ldi
+data_root: ~/Library/Application Support/LocalDocumentIntelligence
+inbox: ~/Library/Application Support/LocalDocumentIntelligence/inbox
+taxonomy: config/taxonomy.example.yaml
+chat_base: http://127.0.0.1:9931/v1
+chat_model: ggml-org/gemma-4-12B-it-GGUF:Q8_0
+# Alternative erst nach Probe: ggml-org/Qwen3.8-27B-GGUF:Q8_0
+paperless_base: http://127.0.0.1:8000
+paperless_enabled: false
+paperless_token: ''
+embedding_base: null
+embedding_model: null
+principals: []  # Einträge: actor, token (>=32 zufällige Zeichen), role, domains
+remote_allowlist: []

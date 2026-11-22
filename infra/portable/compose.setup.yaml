@@ -1,0 +1,25 @@
+# Einmalig ausführen; LDI_PARENT muss vorhanden sein, installation darin noch nicht.
+services:
+  setup:
+    image: ${LDI_IMAGE:-ldi-office:local}
+    user: "${LDI_UID:-1000}:${LDI_GID:-1000}"
+    read_only: true
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    volumes:
+      - type: bind
+        source: ${LDI_PARENT:?vorhandenen privaten Elternordner setzen}
+        target: /state
+        bind: {create_host_path: false}
+    entrypoint: [python, -m, ldi.portable_setup]
+    command:
+      - --destination
+      - /state/installation
+      - --chat-base
+      - ${LDI_CHAT_BASE:?HTTPS-Modellserver mit /v1 setzen}
+      - --chat-model
+      - ${LDI_CHAT_MODEL:?exakte Modell-ID setzen}
+      - --public-origin
+      - ${LDI_PUBLIC_ORIGIN:?HTTPS-Ursprung setzen}

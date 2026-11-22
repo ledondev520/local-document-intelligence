@@ -1,0 +1,16 @@
+"""Initial persistent pipeline tables."""
+
+from alembic import op
+
+from migrations.schema_v1 import Base
+
+revision = "0001"
+down_revision = None
+
+
+def upgrade():
+    Base.metadata.create_all(op.get_bind())
+
+
+def downgrade():
+    raise RuntimeError("Destruktive Downgrades sind nicht unterstützt; Restore verwenden")

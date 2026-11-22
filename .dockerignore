@@ -1,0 +1,17 @@
+**
+!pyproject.toml
+!uv.lock
+!LICENSE
+!src/
+!src/ldi/
+!src/ldi/**
+src/**/__pycache__/
+src/**/*.pyc
+!migrations/
+!migrations/**
+migrations/**/__pycache__/
+!alembic.ini
+!config/
+!config/taxonomy.example.yaml
+!config/taxonomy/
+!config/taxonomy/**

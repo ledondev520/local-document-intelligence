@@ -1,0 +1,74 @@
+/* Ergänzung für die Django-Verwaltung; Struktur und Funktionen bleiben erhalten. */
+html[data-theme="light"],:root{
+ --primary:#875916;--secondary:#eae9e4;--accent:#875916;
+ --body-fg:#232527;--body-bg:#f5f4f0;--body-quiet-color:#646561;--body-loud-color:#232527;
+ --header-color:#232527;--header-branding-color:#875916;--header-bg:#f5f4f0;--header-link-color:#875916;
+ --breadcrumbs-fg:#646561;--breadcrumbs-link-fg:#875916;--breadcrumbs-bg:#eae9e4;
+ --link-fg:#875916;--link-hover-color:#232527;--link-selected-fg:#875916;
+ --hairline-color:#cccdc7;--border-color:#cccdc7;--darkened-bg:#eae9e4;
+ --selected-bg:#eee3ce;--selected-row:#eee3ce;--button-fg:#f5f4f0;
+ --button-bg:#875916;--button-hover-bg:#232527;--default-button-bg:#875916;--default-button-hover-bg:#232527;
+ --close-button-bg:#646561;--close-button-hover-bg:#232527;
+ --object-tools-fg:#232527;--object-tools-bg:#eae9e4;--object-tools-hover-bg:#eee3ce;
+}
+html[data-theme="dark"]{
+ --primary:#dfad61;--secondary:#1a1c1f;--accent:#dfad61;
+ --body-fg:#f0efec;--body-bg:#111315;--body-quiet-color:#a3a29e;--body-loud-color:#f0efec;
+ --header-color:#f0efec;--header-branding-color:#dfad61;--header-bg:#111315;--header-link-color:#dfad61;
+ --breadcrumbs-fg:#a3a29e;--breadcrumbs-link-fg:#dfad61;--breadcrumbs-bg:#1a1c1f;
+ --link-fg:#dfad61;--link-hover-color:#f0efec;--link-selected-fg:#dfad61;
+ --hairline-color:#36383a;--border-color:#36383a;--darkened-bg:#1a1c1f;
+ --selected-bg:#28231c;--selected-row:#28231c;--button-fg:#111315;
+ --button-bg:#dfad61;--button-hover-bg:#f0efec;--default-button-bg:#dfad61;--default-button-hover-bg:#f0efec;
+ --close-button-bg:#a3a29e;--close-button-hover-bg:#f0efec;
+ --object-tools-fg:#f0efec;--object-tools-bg:#1a1c1f;--object-tools-hover-bg:#28231c;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:12px}
+#header{border-bottom:1px solid var(--border-color)}
+#site-name{font-size:20px;font-weight:600;letter-spacing:-.03em}
+h1{font-size:24px;font-weight:600;letter-spacing:-.025em}
+.module h2,.module caption,.inline-group h2,#changelist-filter h2{
+ background:var(--darkened-bg);color:var(--body-fg);font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;
+ letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--border-color)
+}
+.module caption a,.module caption a:link,.module caption a:visited{color:var(--link-fg)}
+.module,.submit-row,#changelist-filter,#toolbar,.object-tools a,input,textarea,select,.button,button{
+ border-radius:0!important;box-shadow:none!important
+}
+.module{border:1px solid var(--border-color)}
+.module table{width:100%}
+th,td{font-size:12px}
+.button,input[type=submit],input[type=button],.submit-row input,a.button,.object-tools a,#changelist .actions button{
+ box-sizing:border-box;min-height:32px;line-height:20px;padding:5px 12px;
+ font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;border-radius:0;border:1px solid var(--border-color)
+}
+.submit-row a.deletelink,.delete-confirmation form input[type=submit]{
+ background:transparent;color:var(--body-quiet-color);border:1px solid var(--border-color);
+ border-radius:0;box-sizing:border-box;min-height:32px;line-height:20px;padding:5px 12px
+}
+.submit-row a.deletelink:hover,.submit-row a.deletelink:focus-visible,
+.delete-confirmation form input[type=submit]:hover,.delete-confirmation form input[type=submit]:focus-visible{
+ background:transparent;color:var(--error-fg);border-color:var(--error-fg)
+}
+input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+@media(prefers-color-scheme:dark){
+html[data-theme="auto"]{
+ --primary:#dfad61;--secondary:#1a1c1f;--accent:#dfad61;
+ --body-fg:#f0efec;--body-bg:#111315;--body-quiet-color:#a3a29e;--body-loud-color:#f0efec;
+ --header-color:#f0efec;--header-branding-color:#dfad61;--header-bg:#111315;--header-link-color:#dfad61;
+ --breadcrumbs-fg:#a3a29e;--breadcrumbs-link-fg:#dfad61;--breadcrumbs-bg:#1a1c1f;
+ --link-fg:#dfad61;--link-hover-color:#f0efec;--link-selected-fg:#dfad61;
+ --hairline-color:#36383a;--border-color:#36383a;--darkened-bg:#1a1c1f;
+ --selected-bg:#28231c;--selected-row:#28231c;--button-fg:#111315;
+ --button-bg:#dfad61;--button-hover-bg:#f0efec;--default-button-bg:#dfad61;--default-button-hover-bg:#f0efec;
+ --close-button-bg:#a3a29e;--close-button-hover-bg:#f0efec;
+ --object-tools-fg:#f0efec;--object-tools-bg:#1a1c1f;--object-tools-hover-bg:#28231c;
+}
+}
+/* Djangos forms.css wird nach extrastyle geladen. */
+body .submit-row a.deletelink,body.delete-confirmation form input[type=submit]{background:transparent!important;color:var(--body-quiet-color)!important;border:1px solid var(--border-color)!important;border-radius:0!important;height:32px!important;padding:5px 12px!important;line-height:20px!important}
+body .submit-row a.deletelink:hover,body .submit-row a.deletelink:focus-visible,body.delete-confirmation form input[type=submit]:hover{color:var(--error-fg)!important;border-color:var(--error-fg)!important}
+input[type=checkbox],input[type=radio]{accent-color:var(--primary)}
+.related-widget-wrapper-link img{width:14px;height:14px}
+.related-widget-wrapper-link:not(:hover) img{filter:grayscale(1);opacity:.7}

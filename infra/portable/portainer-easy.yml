@@ -1,0 +1,56 @@
+# Einfügen in Portainer → Stacks → Add stack → Web editor (Docker Standalone).
+# Neuer Stack mit eigenem Volume; keine automatische Migration der Bind-Mount-Variante.
+services:
+  ldi:
+    image: ${LDI_IMAGE:?vorhandenes versioniertes Image setzen}
+    init: true
+    user: "1000:1000"
+    command: [python, -m, ldi.portainer_start]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=2g,mode=1777
+    environment:
+      LDI_CONFIG: /state/installation/config/server.yaml
+      LDI_PUBLIC_ORIGIN: https://${LDI_HOST:?Browserhostname setzen}
+      LDI_CHAT_BASE: ${LDI_CHAT_BASE:?HTTPS-Modellserver mit /v1 setzen}
+      LDI_CHAT_MODEL: ${LDI_CHAT_MODEL:?exakte Modell-ID setzen}
+      LDI_CHAT_TOKEN: ${LDI_CHAT_TOKEN:-}
+      LDI_PAPERLESS_BASE: ${LDI_PAPERLESS_BASE:-}
+      LDI_PAPERLESS_TOKEN: ${LDI_PAPERLESS_TOKEN:-}
+      LDI_APPLE_OCR_URL: ${LDI_APPLE_OCR_URL:-}
+      LDI_APPLE_OCR_TOKEN: ${LDI_APPLE_OCR_TOKEN:-}
+      OMP_NUM_THREADS: "4"
+    volumes:
+      - ldi_state:/state
+    expose: ['8080']
+    networks: [proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${LDI_PROXY_NETWORK:-proxy}
+      - traefik.http.routers.ldi.rule=Host(`${LDI_HOST}`)
+      - traefik.http.routers.ldi.entrypoints=web
+      - traefik.http.routers.ldi.service=ldi
+      - traefik.http.services.ldi.loadbalancer.server.port=8080
+      - traefik.http.routers.ldi.middlewares=ldi-security
+      - traefik.http.middlewares.ldi-security.headers.stsSeconds=31536000
+      - traefik.http.middlewares.ldi-security.headers.forceSTSHeader=true
+      - traefik.http.middlewares.ldi-security.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.ldi-security.headers.referrerPolicy=no-referrer
+      - traefik.http.middlewares.ldi-security.headers.frameDeny=true
+    stop_grace_period: 20m
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; from urllib.parse import urlsplit; from ldi.config import load_settings; c=load_settings(); assert c.public_origin; urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8080/login', headers={'Host':urlsplit(c.public_origin).netloc}), timeout=5).close()"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+networks:
+  proxy:
+    external: true
+    name: ${LDI_PROXY_NETWORK:-proxy}
+
+volumes:
+  ldi_state:

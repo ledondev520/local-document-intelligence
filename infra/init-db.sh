@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+# Only a fresh, dedicated LDI Compose cluster executes this script.
+LDI_INIT_PASSWORD=$(cat /run/secrets/ldi_password)
+PAPERLESS_INIT_PASSWORD=$(cat /run/secrets/paperless_password)
+export LDI_INIT_PASSWORD PAPERLESS_INIT_PASSWORD
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres <<'SQL'
+\getenv ldi_pw LDI_INIT_PASSWORD
+\getenv paperless_pw PAPERLESS_INIT_PASSWORD
+CREATE ROLE ldi LOGIN PASSWORD :'ldi_pw' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+CREATE ROLE paperless LOGIN PASSWORD :'paperless_pw' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+CREATE DATABASE ldi OWNER ldi;
+CREATE DATABASE paperless OWNER paperless;
+REVOKE CONNECT ON DATABASE ldi FROM PUBLIC;
+REVOKE CONNECT ON DATABASE paperless FROM PUBLIC;
+GRANT CONNECT ON DATABASE ldi TO ldi;
+GRANT CONNECT ON DATABASE paperless TO paperless;
+\connect ldi
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+GRANT ALL ON SCHEMA public TO ldi;
+\connect paperless
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+GRANT ALL ON SCHEMA public TO paperless;
+SQL
+unset LDI_INIT_PASSWORD PAPERLESS_INIT_PASSWORD

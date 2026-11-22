@@ -1,0 +1,47 @@
+name: ldi-office
+services:
+  ldi:
+    build:
+      context: ../..
+      dockerfile: infra/portable/Dockerfile
+    image: ldi-office:local
+    init: true
+    user: "${LDI_UID:-1000}:${LDI_GID:-1000}"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=2g,mode=1777
+    ports:
+      - "127.0.0.1:8091:8091"
+      - "127.0.0.1:8092:8092"
+      - "127.0.0.1:8093:8093"
+    environment:
+      LDI_CONFIG: /config/server.yaml
+      OMP_NUM_THREADS: "4"
+    volumes:
+      - type: bind
+        source: ${LDI_HOME:?externen absoluten LDI_HOME setzen}/config
+        target: /config
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${LDI_HOME:?externen absoluten LDI_HOME setzen}/data
+        target: /data
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${LDI_HOME:?externen absoluten LDI_HOME setzen}/inbox
+        target: /inbox
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${LDI_HOME:?externen absoluten LDI_HOME setzen}/models
+        target: /models
+        read_only: true
+        bind: {create_host_path: false}
+    stop_grace_period: 20m
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; [urllib.request.urlopen('http://127.0.0.1:%s/login' % p, timeout=5).close() for p in (8091,8092,8093)]"]
+      interval: 30s
+      timeout: 20s
+      start_period: 60s
+      retries: 3

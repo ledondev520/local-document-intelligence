@@ -1,0 +1,90 @@
+/* LDI-Ergänzung für Paperless-ngx 3.3.0. Navigation und Struktur bleiben erhalten. */
+:root,[data-bs-theme="light"]{
+ --ldi-bg:#f5f4f0;--ldi-surface:#f5f4f0;--ldi-raised:#eae9e4;
+ --ldi-text:#232527;--ldi-muted:#646561;--ldi-line:#cccdc7;
+ --ldi-accent:#875916;--ldi-soft:#eee3ce;
+ --pngx-primary:36,71%;--pngx-primary-lightness:31%;
+ --bs-primary:#875916;--bs-primary-rgb:135,89,22;
+}
+[data-bs-theme="dark"]{
+ --ldi-bg:#111315;--ldi-surface:#111315;--ldi-raised:#1a1c1f;
+ --ldi-text:#f0efec;--ldi-muted:#a3a29e;--ldi-line:#36383a;
+ --ldi-accent:#dfad61;--ldi-soft:#28231c;
+ --pngx-primary:36,66%;--pngx-primary-lightness:63%;
+ --bs-primary:#dfad61;--bs-primary-rgb:223,173,97;
+}
+:root,[data-bs-theme]{
+ --bs-body-bg:var(--ldi-bg);--bs-body-color:var(--ldi-text);
+ --bs-secondary-color:var(--ldi-muted);--bs-tertiary-bg:var(--ldi-raised);
+ --bs-secondary-bg:var(--ldi-raised);--bs-border-color:var(--ldi-line);
+ --bs-link-color:var(--ldi-accent);--bs-link-hover-color:var(--ldi-accent);
+ --bs-border-radius:0;--bs-border-radius-sm:0;--bs-border-radius-lg:0;
+ --bs-border-radius-xl:0;--bs-border-radius-xxl:0;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:12px;background:var(--ldi-bg);color:var(--ldi-text)}
+h1,h2,h3,h4{letter-spacing:-.025em}
+.card,.modal-content,.dropdown-menu,.list-group-item,.offcanvas,.navbar{background-color:var(--ldi-surface);color:var(--ldi-text);border-color:var(--ldi-line);border-radius:0;box-shadow:none!important}
+.card-header,.card-footer,.modal-header,.modal-footer{background:transparent;border-color:var(--ldi-line)}
+.bg-light,.bg-body-tertiary{background-color:var(--ldi-raised)!important}
+.form-control,.form-select,.input-group-text,.ng-select .ng-select-container{font-size:12px;border-radius:0!important;background-color:var(--ldi-surface)!important;color:var(--ldi-text)!important;border-color:var(--ldi-line)!important;box-shadow:none}
+.btn{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.04em;border-radius:0!important;box-shadow:none!important}
+.btn-primary{--bs-btn-bg:var(--ldi-accent);--bs-btn-border-color:var(--ldi-accent);--bs-btn-color:var(--ldi-bg);--bs-btn-hover-bg:var(--ldi-text);--bs-btn-hover-border-color:var(--ldi-text);--bs-btn-hover-color:var(--ldi-bg);--bs-btn-active-bg:var(--ldi-accent);--bs-btn-active-border-color:var(--ldi-accent)}
+.btn-outline-primary{--bs-btn-color:var(--ldi-accent);--bs-btn-border-color:var(--ldi-accent);--bs-btn-hover-bg:var(--ldi-accent);--bs-btn-hover-color:var(--ldi-bg);--bs-btn-hover-border-color:var(--ldi-accent)}
+.nav-link{color:var(--ldi-muted)}
+.nav-link:hover,.dropdown-item:hover{color:var(--ldi-accent);background-color:var(--ldi-soft)}
+.nav-pills .nav-link.active,.dropdown-item.active{background-color:var(--ldi-soft);color:var(--ldi-accent)}
+.table{--bs-table-bg:var(--ldi-surface);--bs-table-color:var(--ldi-text);--bs-table-border-color:var(--ldi-line);--bs-table-hover-bg:var(--ldi-soft);--bs-table-hover-color:var(--ldi-text)}
+.form-control:focus,.form-select:focus,.btn:focus-visible{outline:2px solid var(--ldi-accent);outline-offset:2px;border-color:var(--ldi-accent);box-shadow:none}
+/* Dokumentfarben und farbige Tags behalten ihre fachliche Bedeutung. */
+
+:root,[data-bs-theme]{--pngx-bg-alt:var(--ldi-surface);--pngx-bg-darker:var(--ldi-bg);--pngx-bg-alt2:var(--ldi-raised);--pngx-bg-disabled:var(--ldi-raised);--pngx-primary-faded:var(--ldi-soft);--pngx-primary-text-contrast:var(--ldi-bg);--pngx-body-font-size:12px}
+.btn-primary:hover,.btn-primary:focus-visible,.btn-primary:active{color:var(--ldi-bg)!important;background-color:var(--ldi-text)!important;border-color:var(--ldi-text)!important}
+#form-account button[type=submit]{background:var(--ldi-accent);border-color:var(--ldi-accent);color:var(--ldi-bg)}
+#form-account button[type=submit]:hover{background:var(--ldi-text);border-color:var(--ldi-text)}
+@media(prefers-color-scheme:dark){
+ :root:not([data-bs-theme]),[data-bs-theme="auto"]{--ldi-bg:#111315;--ldi-surface:#111315;--ldi-raised:#1a1c1f;--ldi-text:#f0efec;--ldi-muted:#a3a29e;--ldi-line:#36383a;--ldi-accent:#dfad61;--ldi-soft:#28231c;--pngx-primary:36,66%;--pngx-primary-lightness:63%;--bs-primary:#dfad61;--bs-primary-rgb:223,173,97}
+}
+/* Komponentenfarben haben eigene Variablen; gezielte Overrides ohne Layoutänderung. */
+nav.navbar.bg-primary{background:var(--ldi-surface)!important;border-bottom:1px solid var(--ldi-line);box-shadow:none!important}
+nav.navbar .nav-link,nav.navbar .btn{color:var(--ldi-text)!important}
+nav.navbar a,nav.navbar svg{color:var(--ldi-accent)!important}
+body .btn-outline-primary{color:var(--ldi-accent)!important;border-color:var(--ldi-accent)!important}
+body .btn-outline-primary:hover:not(:disabled){background:var(--ldi-accent)!important;color:var(--ldi-bg)!important}
+body a:not(.btn):not(.badge),body .nav-link.active{color:var(--ldi-accent)}
+body .nav-tabs .nav-link.active{color:var(--ldi-accent)!important;border-bottom-color:var(--ldi-accent)!important}
+body .btn-primary{background-color:var(--ldi-accent)!important;border-color:var(--ldi-accent)!important;color:var(--ldi-bg)!important}
+body .btn-primary:hover:not(:disabled){background-color:var(--ldi-text)!important;border-color:var(--ldi-text)!important}
+body .list-group,body .list-group-item,body .card,body .nav-link{border-radius:0!important}
+/* Die ursprüngliche navbar-dark darf keine weiße Suchschrift im Hellmodus erzwingen. */
+nav.navbar input,nav.navbar .form-control{color:var(--ldi-text)!important;background-color:var(--ldi-surface)!important}
+nav.navbar input::placeholder{color:var(--ldi-muted)!important;opacity:1}
+/* Dokumentaktionen: einheitliche Höhe unabhängig von Symbol, Text oder Dropdown. */
+pngx-document-detail .btn{min-height:32px;height:32px;padding-block:0;display:inline-flex;align-items:center;justify-content:center;line-height:1.4;vertical-align:middle}
+pngx-document-detail .input-group>.form-control,
+pngx-document-detail .input-group>.form-select,
+pngx-document-detail .input-group>.input-group-text,
+pngx-document-detail .ng-select .ng-select-container{min-height:32px;height:32px;padding-block:0}
+pngx-document-detail .input-group>.ng-select{min-width:0}
+/* Löschen bleibt eindeutig beschriftet, aber im Ruhezustand zurückhaltend. */
+pngx-document-detail pngx-page-header .btn-outline-danger{color:var(--ldi-muted)!important;border-color:transparent!important;background:transparent!important}
+pngx-document-detail pngx-page-header .btn-outline-danger:hover:not(:disabled),
+pngx-document-detail pngx-page-header .btn-outline-danger:focus-visible{color:var(--bs-danger)!important;border-color:var(--bs-danger)!important;background:transparent!important}
+/* Mehrfachauswahlen dürfen bei mehreren Tags weiterhin umbrechen. */
+pngx-document-detail .ng-select-multiple .ng-select-container{height:auto;min-height:32px}
+/* Gemeinsame Bedienelemente auf Listen-, Verwaltungs- und Konfigurationsseiten. */
+main .btn:not(.btn-link),.modal-footer .btn{min-height:32px;height:32px;padding-block:0;display:inline-flex;align-items:center;justify-content:center;line-height:1.4;vertical-align:middle}
+main .input-group>.form-control:not(textarea),main .input-group>.form-select,main .input-group>.input-group-text{min-height:32px;height:32px;padding-block:0}
+main .btn-link{color:var(--ldi-muted);box-shadow:none!important}
+/* Destruktive Aktionen werden erst bei Interaktion rot. Warntexte bleiben rot. */
+body .btn-danger,body .btn-outline-danger{color:var(--ldi-muted)!important;background:transparent!important;border-color:var(--ldi-line)!important}
+body .btn-danger:hover:not(:disabled),body .btn-outline-danger:hover:not(:disabled),
+body .btn-danger:focus-visible,body .btn-outline-danger:focus-visible{color:var(--bs-danger)!important;background:transparent!important;border-color:var(--bs-danger)!important}
+/* Original-SVGs bleiben erhalten; nur ihre Markenfarben ändern sich. */
+svg.logo .leaf,pngx-logo svg .leaf{fill:var(--ldi-accent)!important}
+svg.logo .text,pngx-logo svg .text{fill:var(--ldi-text)!important}
+#form-account>svg:not(.logo),.navbar-brand svg{color:var(--ldi-accent)!important}
+/* Konfiguration: ruhige Flächen, dünne Rahmen, keine Kartenschatten. */
+pngx-config .tab-content,pngx-settings .tab-content{box-shadow:none!important;border-color:var(--ldi-line)!important;background:var(--ldi-surface)}
+pngx-config .card.bg-light{background:var(--ldi-surface)!important;border-color:var(--ldi-line);box-shadow:none!important}
+pngx-config .card h5{font-size:13px;font-weight:600}
+pngx-config .nav-tabs .nav-link{font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.04em}

@@ -1,0 +1,182 @@
+[
+  {
+    "file": "01-text-de.pdf",
+    "kind": "text-de",
+    "invoice_number": "LDI-001",
+    "amount": "10.00",
+    "document_date": "2026-01-15",
+    "problematic": false,
+    "sha256": "27eea043571c95272046abace7e736082cc959d6cff2e2d405f94af78970adce"
+  },
+  {
+    "file": "02-text-en.pdf",
+    "kind": "text-en",
+    "invoice_number": "LDI-002",
+    "amount": "20.00",
+    "document_date": "2026-01-15",
+    "problematic": false,
+    "sha256": "3accc0d53321af6ec939ccc98ab20c4c211fc7f4c97963b340532050d3064504"
+  },
+  {
+    "file": "03-scan.pdf",
+    "kind": "scan",
+    "invoice_number": "LDI-003",
+    "amount": "30.00",
+    "document_date": "2026-01-15",
+    "problematic": false,
+    "sha256": "c3ef84de6731105e1d4adc4a527d6e90b98e54f56156e971ff3f56346e246626"
+  },
+  {
+    "file": "04-mixed.pdf",
+    "kind": "mixed",
+    "invoice_number": "LDI-004",
+    "amount": "40.00",
+    "document_date": "2026-01-15",
+    "problematic": false,
+    "sha256": "efb672d932f899d16a3bfee1d31078ebdc0dcecec57e050e81838fa5061c8231"
+  },
+  {
+    "file": "05-rotated.pdf",
+    "kind": "rotated",
+    "invoice_number": "LDI-005",
+    "amount": "50.00",
+    "document_date": "2026-01-15",
+    "problematic": false,
+    "sha256": "4c36d110c34da856ad99b7b5d94dd214d528e75f78f34d780b0835267628ef6a"
+  },
+  {
+    "file": "06-table.pdf",
+    "kind": "table",
+    "invoice_number": "LDI-006",
+    "amount": "60.00",
+    "document_date": "2026-01-15",
+    "problematic": false,
+    "sha256": "4023d7c2be75bcb34d1910c48d4a5d21cffe3dc702f7cd28d22c4579019b956d"
+  },
+  {
+    "file": "07-multipage-table.pdf",
+    "kind": "multipage-table",
+    "invoice_number": "LDI-007",
+    "amount": "70.00",
+    "document_date": "2026-01-15",
+    "problematic": false,
+    "sha256": "f36e43e8af1554350a8a7e6d856d89c7e8f3487c7579b0419c6511d587abb31e"
+  },
+  {
+    "file": "08-blank.pdf",
+    "kind": "blank",
+    "invoice_number": "LDI-008",
+    "amount": "80.00",
+    "document_date": "2026-01-15",
+    "problematic": true,
+    "sha256": "cdf08ed82e4e69dd3e35972724affa89298a7039d53a0ce88770605ae899cc5f"
+  },
+  {
+    "file": "09-poor-ocr.pdf",
+    "kind": "poor-ocr",
+    "invoice_number": "LDI-009",
+    "amount": "90.00",
+    "document_date": "2026-01-15",
+    "problematic": true,
+    "sha256": "6f46cdd2cc8a3891f414796845b965ba2c42e98c3fea5293d24bceb45adcf382"
+  },
+  {
+    "file": "10-missing-date.pdf",
+    "kind": "missing-date",
+    "invoice_number": "LDI-010",
+    "amount": "100.00",
+    "document_date": null,
+    "problematic": true,
+    "sha256": "187227e34fbc535faf26f3846a4322b4007bbb166b4835b72d4a0a64fc47042e"
+  },
+  {
+    "file": "11-conflicting.pdf",
+    "kind": "conflicting",
+    "invoice_number": "LDI-011",
+    "amount": "110.00",
+    "document_date": "2026-01-15",
+    "problematic": true,
+    "sha256": "a98128dae0fc0daec21b7f877c9eef4d3645c99748cb3fed712a138012305129"
+  },
+  {
+    "file": "12-injection.pdf",
+    "kind": "injection",
+    "invoice_number": "LDI-012",
+    "amount": "120.00",
+    "document_date": "2026-01-15",
+    "problematic": true,
+    "sha256": "0113f4b7f6d8756693a4c2d3619cd750e7ee4391d0ae1fe41fe93430e6a4742b"
+  },
+  {
+    "file": "13-text-de.pdf",
+    "kind": "text-de",
+    "invoice_number": "LDI-013",
+    "amount": "130.00",
+    "document_date": "2026-01-15",
+    "problematic": false,
+    "sha256": "220ee5c5181a2e41caff847f3f16b4e4c31ca1a733e9f05ccdbffa7b3a9ad214"
+  },
+  {
+    "file": "14-text-en.pdf",
+    "kind": "text-en",
+    "invoice_number": "LDI-014",
+    "amount": "140.00",
+    "document_date": "2026-01-15",
+    "problematic": false,
+    "sha256": "5e1cca73974a4fcdfe44d03477412701c388feaaffd8043a570ac5c712bce7ee"
+  },
+  {
+    "file": "15-scan.pdf",
+    "kind": "scan",
+    "invoice_number": "LDI-015",
+    "amount": "150.00",
+    "document_date": "2026-01-15",
+    "problematic": false,
+    "sha256": "f78f176b256ebf5d29a5ed91fd871339186f2f6f09f46f151cf9f72848a37eaa"
+  },
+  {
+    "file": "16-mixed.pdf",
+    "kind": "mixed",
+    "invoice_number": "LDI-016",
+    "amount": "160.00",
+    "document_date": "2026-01-15",
+    "problematic": false,
+    "sha256": "efd102ac503a6e6ed8ebb5b62b2712e4d09bc9b63fb945e9293ba531a63075b1"
+  },
+  {
+    "file": "17-rotated.pdf",
+    "kind": "rotated",
+    "invoice_number": "LDI-017",
+    "amount": "170.00",
+    "document_date": "2026-01-15",
+    "problematic": false,
+    "sha256": "36c29583cdf58fbecdcb5bb189126aa3ecbbc0b4cb0f246df8b5a239cff22f3d"
+  },
+  {
+    "file": "18-table.pdf",
+    "kind": "table",
+    "invoice_number": "LDI-018",
+    "amount": "180.00",
+    "document_date": "2026-01-15",
+    "problematic": false,
+    "sha256": "61cf29f123f7cf557b4f7f8787ad7b0aad238c7ae754dc1e88cfa8e72e25c68a"
+  },
+  {
+    "file": "19-multipage-table.pdf",
+    "kind": "multipage-table",
+    "invoice_number": "LDI-019",
+    "amount": "190.00",
+    "document_date": "2026-01-15",
+    "problematic": false,
+    "sha256": "3ad5ba7d5e52db003d0d349d01c6d97de1f415de68b37fd1e1aa48a30bee5806"
+  },
+  {
+    "file": "20-blank.pdf",
+    "kind": "blank",
+    "invoice_number": "LDI-020",
+    "amount": "200.00",
+    "document_date": "2026-01-15",
+    "problematic": true,
+    "sha256": "cdf08ed82e4e69dd3e35972724affa89298a7039d53a0ce88770605ae899cc5f"
+  }
+]

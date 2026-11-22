@@ -1,0 +1,22 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const code=fs.readFileSync('src/ldi/review_ui.js','utf8');
+function el(tag,text,cls){return {tag,text,cls,children:[],scrollTop:600,value:'',append(...items){this.children.push(...items)},replaceChildren(){this.children=[]},showModal(){this.open=true}}}
+const nodes=Object.fromEntries(['source-list','source-filter','evidence-dialog-title','evidence'].map(id=>[id,el(id)]));
+const sources=[{id:'a',page:1,text:'Alpha'},{id:'b',page:2,text:'Beta'},{id:'c',page:3,text:'Gamma'}];
+const ctx={sources,draft:{evidence:{amount:['b'],title:['c']}},labels:{amount:'Betrag',title:'Titel'},evidenceSelection:new Set(),evidenceField:null,$:id=>nodes[id],element:el,document:{createElement:el},applyEvidence(){},goPage(){}};
+vm.createContext(ctx);
+vm.runInContext(code.slice(code.indexOf('function openEvidence('),code.indexOf('function applyEvidence(')),ctx);
+ctx.openEvidence('amount');
+let rows=nodes['source-list'].children.filter(n=>n.cls==='source');
+assert.equal(rows[0].children[1].text,'Beta');
+assert.equal(nodes['source-list'].scrollTop,0);
+assert.equal(nodes.evidence.scrollTop,0);
+assert.equal(rows[0].children[0].children[0].checked,true);
+nodes['source-list'].scrollTop=500;ctx.openEvidence('title');
+rows=nodes['source-list'].children.filter(n=>n.cls==='source');
+assert.equal(rows[0].children[1].text,'Gamma');
+assert.equal(nodes['source-list'].scrollTop,0);
+assert.deepEqual(sources.map(s=>s.id),['a','b','c']);
+nodes['source-filter'].value='Alpha';ctx.renderSources();
+assert.equal(ctx.evidenceSelection.has('c'),true);
+console.log('Belegsortierung, Feldwechsel, Scrollreset und gefilterte Auswahl geprüft.');

@@ -1,0 +1,36 @@
+ACCOUNTING:
+  label: Buchhaltung
+TAXATION:
+  label: Steuern
+FINANCE:
+  label: Finanzierung
+BANKING:
+  label: Bankwesen
+INSURANCE:
+  label: Versicherungen
+CONTRACTS:
+  label: Verträge
+LEGAL:
+  label: Recht
+PROJECT_MANAGEMENT:
+  label: Projektmanagement
+ARCHITECTURAL_DESIGN:
+  label: Architekturentwurf
+ARCHITECTURAL_VISUALIZATION:
+  label: Architekturvisualisierung
+SOFTWARE_LICENSING:
+  label: Softwarelizenzen
+ARTIFICIAL_INTELLIGENCE:
+  label: Künstliche Intelligenz
+SOFTWARE_DEVELOPMENT:
+  label: Softwareentwicklung
+TRAVEL:
+  label: Reisen
+HEALTH:
+  label: Gesundheit
+HOUSING:
+  label: Wohnen
+ACADEMIC_TEACHING:
+  label: Hochschullehre
+RESEARCH:
+  label: Forschung

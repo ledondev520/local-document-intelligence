@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>org.localdocumentintelligence.worker</string>
+  <key>ProgramArguments</key><array><string>REPO/.venv/bin/ldi</string><string>worker</string></array>
+  <key>WorkingDirectory</key><string>REPO</string>
+  <key>EnvironmentVariables</key><dict><key>LDI_CONFIG</key><string>EXTERNAL_CONFIG/server.yaml</string></dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>20</integer>
+  <key>StandardOutPath</key><string>EXTERNAL_DATA/worker.log</string>
+  <key>StandardErrorPath</key><string>EXTERNAL_DATA/worker-error.log</string>
+</dict></plist>

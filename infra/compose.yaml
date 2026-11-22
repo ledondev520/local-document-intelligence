@@ -1,0 +1,86 @@
+name: ldi
+services:
+  db:
+    image: postgres:17.5-bookworm
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets: [postgres_password, ldi_password, paperless_password]
+    ports: ["127.0.0.1:${LDI_PG_PORT:-5433}:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-db.sh:/docker-entrypoint-initdb.d/10-ldi.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+  redis:
+    image: redis:7.4.4-alpine
+    volumes: ["redisdata:/data"]
+    command: [redis-server, --appendonly, 'yes']
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+  paperless:
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.3.0
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    ports: ["127.0.0.1:${LDI_PAPERLESS_PORT:-8000}:8000"]
+    environment:
+      PAPERLESS_REDIS: redis://redis:6379
+      PAPERLESS_DBENGINE: postgresql
+      PAPERLESS_DBHOST: db
+      PAPERLESS_DBNAME: paperless
+      PAPERLESS_DBUSER: paperless
+      PAPERLESS_DBPASS_FILE: /run/secrets/paperless_password
+      PAPERLESS_SECRET_KEY_FILE: /run/secrets/paperless_secret_key
+      PAPERLESS_OCR_LANGUAGE: deu+eng
+      PAPERLESS_OCR_MODE: auto
+      PAPERLESS_ARCHIVE_FILE_GENERATION: always
+      PAPERLESS_TIME_ZONE: Europe/Berlin
+      PAPERLESS_URL: http://127.0.0.1:${LDI_PAPERLESS_PORT:-8000}
+    secrets: [paperless_password, paperless_secret_key]
+    volumes:
+      - paperless_data:/usr/src/paperless/data
+      - paperless_media:/usr/src/paperless/media
+      - paperless_export:/usr/src/paperless/export
+      - paperless_consume:/usr/src/paperless/consume
+      - ./paperless-theme/base.html:/usr/src/paperless/src/documents/templates/paperless-ngx/base.html:ro
+      - ./paperless-theme/index.html:/usr/src/paperless/src/documents/templates/index.html:ro
+      - ./paperless-theme/ldi-theme.css:/usr/src/paperless/static/ldi-theme.css:ro
+      - ./paperless-theme/admin-base-site.html:/usr/src/paperless/src/documents/templates/admin/base_site.html:ro
+      - ./paperless-theme/ldi-admin.css:/usr/src/paperless/static/ldi-admin.css:ro
+    healthcheck:
+      test: [CMD, curl, -fsS, http://localhost:8000/]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+    restart: unless-stopped
+  qdrant:
+    image: qdrant/qdrant:v1.14.1
+    profiles: [vectors]
+    ports: ["127.0.0.1:${LDI_QDRANT_PORT:-6333}:6333"]
+    volumes: ["qdrant_data:/qdrant/storage"]
+    restart: unless-stopped
+secrets:
+  postgres_password:
+    file: ${LDI_SECRETS_DIR:?external secret directory required}/postgres_password
+  ldi_password:
+    file: ${LDI_SECRETS_DIR:?external secret directory required}/ldi_password
+  paperless_password:
+    file: ${LDI_SECRETS_DIR:?external secret directory required}/paperless_password
+  paperless_secret_key:
+    file: ${LDI_SECRETS_DIR:?external secret directory required}/paperless_secret_key
+volumes:
+  pgdata:
+  redisdata:
+  paperless_data:
+  paperless_media:
+  paperless_export:
+  paperless_consume:
+  qdrant_data:

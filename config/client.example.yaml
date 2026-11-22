@@ -1,0 +1,5 @@
+# Separate Clientdatei, chmod 600, keine DB-/Paperless-Credentials.
+api_base: http://127.0.0.1:8090/v1
+client_token: REPLACE_WITH_READ_ONLY_TOKEN
+http_timeout: 180
+remote_allowlist: []

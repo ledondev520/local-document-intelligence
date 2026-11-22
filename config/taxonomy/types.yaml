@@ -1,0 +1,56 @@
+unclassified:
+  label: Nicht zugeordnet
+invoice:
+  label: Rechnung (Richtung offen)
+contract:
+  label: Vertrag (Altbestand)
+letter:
+  label: Brief (Altbestand)
+INVOICE_IN:
+  label: Eingangsrechnung
+INVOICE_OUT:
+  label: Ausgangsrechnung
+CREDIT_NOTE:
+  label: Gutschrift
+RECEIPT:
+  label: Kassenbeleg
+PAYMENT_CONFIRMATION:
+  label: Zahlungsbestätigung
+PAYMENT_REMINDER:
+  label: Zahlungserinnerung
+DUNNING_NOTICE:
+  label: Mahnung
+BANK_STATEMENT:
+  label: Kontoauszug
+TAX_ASSESSMENT:
+  label: Steuerbescheid
+CONTRACT:
+  label: Vertrag
+LEASE_AGREEMENT:
+  label: Mietvertrag
+SERVICE_AGREEMENT:
+  label: Dienstleistungsvertrag
+OFFER:
+  label: Angebot
+ORDER:
+  label: Auftrag
+ORDER_CONFIRMATION:
+  label: Auftragsbestätigung
+BUSINESS_CORRESPONDENCE:
+  label: Geschäftliche Korrespondenz
+TECHNICAL_DOCUMENTATION:
+  label: Technische Dokumentation
+RESEARCH_PAPER:
+  label: Forschungsartikel
+TEACHING_MATERIAL:
+  label: Lehrmaterial
+TRAVEL_BOOKING:
+  label: Reisebuchung
+INSURANCE_DOCUMENT:
+  label: Versicherungsdokument
+MEDICAL_DOCUMENT:
+  label: Medizinisches Dokument
+UTILITY_BILL:
+  label: Versorgerrechnung
+SUBSCRIPTION_DOCUMENT:
+  label: Abonnementdokument

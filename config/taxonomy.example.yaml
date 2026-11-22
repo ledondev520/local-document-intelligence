@@ -1,0 +1,18 @@
+version: '1'
+domains:
+  unclassified: {label: Unklassifiziert, synonyms: []}
+  private: {label: Privat, synonyms: [privat]}
+  business: {label: Beruflich, synonyms: [geschäftlich]}
+types:
+  unclassified: {label: Unklassifiziert, synonyms: []}
+  invoice: {label: Rechnung, synonyms: [invoice]}
+  contract: {label: Vertrag, synonyms: [contract]}
+  letter: {label: Brief, synonyms: [letter]}
+tags: {}
+correspondents: {}
+fields:
+  title: string
+  document_date: date
+  amount: decimal
+  currency: currency
+  due_date: date

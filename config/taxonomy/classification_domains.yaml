@@ -1,0 +1,20 @@
+PERSONAL:
+  label: Privat
+BUSINESS:
+  label: Unternehmen
+ARCHITECTURE:
+  label: Architektur
+ARCHVIZ:
+  label: Architekturvisualisierung
+PRODUCTS:
+  label: Software und Produkte
+RESEARCH:
+  label: Forschung und Entwicklung
+TEACHING:
+  label: Lehre und Bildung
+ART:
+  label: Kunst und Gestaltung
+REAL_ESTATE:
+  label: Immobilien
+UNASSIGNED:
+  label: Nicht zugeordnet

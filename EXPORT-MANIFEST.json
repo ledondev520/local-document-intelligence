@@ -74,7 +74,7 @@
   "migrations/versions/0001_initial.py": "b8c59e955805a5fed0b5b8d83dbf3b3058ca1d7f2c2478cdd9b24db043b38b98",
   "migrations/versions/0002_fulltext.py": "08491862c26e4d38b740119b9c0dc8074bca0bae4a15a4974edf9ef795e80f10",
   "migrations/versions/0003_review_drafts.py": "2f40053f423c012a0a1f96591a9b432fdfe0ea73725f28f875852c31e16baccf",
-  "pyproject.toml": "be770636c23b11c0492a71aebbf2d1bfc5a7c55c3cdca90ca7b5788fa1c99eaa",
+  "pyproject.toml": "53272a6fd70be5c93d27e9c98380d702ac3169c929a1110e53cbc421ef14fc9e",
   "scripts/benchmark_classification.py": "a1de62ae271b1eb1414a6dba016a2a5f760eb3752c0978565b80d6b5d9f07942",
   "scripts/benchmark_ocr.py": "c237b052ed3f270e685ac314d20f17240e2c25e11146484108826ff1288ead35",
   "scripts/container_smoke.py": "a50222a8d46e2cd12ab3eb3abf7d68285b4aedc8ad53b74c2324ff103f9803aa",
@@ -240,5 +240,5 @@
   "tests/unit/test_tables.py": "b3e7206b436034b47abdc7354b08d865fbebfa96cf74e17331838371b051b515",
   "tests/unit/test_taxonomy_v2.py": "4c01f0e09c7fc7b24105c5ec051c566ef9b30c73bcb1af0c3ecd4cba93defd00",
   "tests/unit/test_web_auth.py": "4e776e3883b1509ec480fc1a7053e541d97853c09e5a666785cb60d0d696f072",
-  "uv.lock": "a57568a1b8e3a4e61a429575e20f0ee26b6599c8f41b1ced91e23a6be3c27337"
+  "uv.lock": "5a33663e532901b828bd9472684cf864b97c91ad443ca1df1e5a135babc76d08"
 }

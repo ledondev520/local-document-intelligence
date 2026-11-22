@@ -19,6 +19,7 @@ dependencies = [
  "click==8.1.8",
  "PyYAML==6.0.2",
  "pypdf==5.5.0",
+ "pypdfium2==4.30.0",
  "watchdog==6.0.0",
  "filelock==3.18.0",
  "markdown-it-py==4.2.0",

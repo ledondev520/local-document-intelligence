@@ -7,7 +7,8 @@ bestehender HTTPS-Modellserver. Für LAN-Zugriff ein Reverse-Proxy mit passendem
 HTTPS-Zertifikat; die mitgelieferte Portainer-Variante setzt das Netzwerk `proxy`
 und den Traefik-EntryPoint `web` voraus. Andere Proxy-Topologien müssen angepasst werden.
 
-Es gibt noch kein veröffentlichtes Image. Aus dem geprüften Quellstand bauen:
+Alternativ zu einem freigegebenen [Registry-Image](github-portainer.md) kann
+aus dem geprüften Quellstand gebaut werden:
 
 ```sh
 docker build -f infra/portable/Dockerfile -t ldi-office:local .

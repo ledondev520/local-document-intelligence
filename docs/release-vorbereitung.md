@@ -2,7 +2,8 @@
 
 Die private Betriebsinstallation und ihre Git-Historie werden nicht veröffentlicht.
 Der Export ist ein separater Quellstand mit neuer öffentlicher Historie.
-Es wurde kein GitHub-Remote eingerichtet und nichts hochgeladen.
+Das öffentliche Repository wird ausschließlich aus dem bereinigten Export
+befüllt; die private Git-Historie wird nicht übertragen.
 
 ## Reproduzierbarer Export
 

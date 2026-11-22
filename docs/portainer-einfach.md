@@ -7,8 +7,9 @@ nicht für einen Swarm-Cluster.
 
 ## Voraussetzung: Image auf dem richtigen Host
 
-Aktuell ist noch kein Registry-Image veröffentlicht. Das Image muss zuerst auf
-dem Zielhost vorhanden sein oder aus einer freigegebenen Registry kommen.
+Das Image muss auf dem Zielhost vorhanden sein oder aus der freigegebenen
+[GitHub Container Registry](github-portainer.md) kommen. Ein noch laufender
+Build oder ein vorhandener Git-Tag allein genügt nicht.
 Ein auf einem Mac lokal gebautes Image ist nicht automatisch im Büro verfügbar.
 ARM64 und AMD64 sind getrennte Zielarchitekturen.
 

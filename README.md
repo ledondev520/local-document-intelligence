@@ -19,8 +19,9 @@ Ein erfolgreiches Software-Testprogramm ist keine OCR-Qualitätsgarantie.
 - **Apple OCR im Netzwerk:** [Mac-Dienst und HTTPS-Anbindung](docs/portainer-traefik-apple-ocr.md).
 
 Das Docker-Paket enthält Weboberfläche, Worker und Inbox-Scanner. Paperless und
-ein OpenAI-kompatibler Modellserver werden separat angebunden. Aktuell wird das
-Image selbst gebaut; ein öffentliches Registry-Image ist noch nicht verfügbar.
+ein OpenAI-kompatibler Modellserver werden separat angebunden. Versionierte Images werden über GitHub Actions gebaut und in der
+[Container Registry](https://github.com/pipedreams-zz/local-document-intelligence/pkgs/container/local-document-intelligence) bereitgestellt.
+Nur erfolgreich abgeschlossene, freigegebene Versionen verwenden; alternativ lokal bauen.
 
 Für die portable Einzelinstanz liegt SQLite persistent im privaten Datenordner.
 PostgreSQL wird ebenfalls unterstützt. Die portable Konfiguration ist kein

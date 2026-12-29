@@ -4,6 +4,8 @@ LDI verarbeitet PDFs lokal, macht erkannte Angaben mit Textbelegen prüfbar und
 überträgt freigegebene Metadaten an Paperless. Dazu gehören Dokumentprüfung,
 Taxonomiepflege, belegte Dokumentbefragung, OCR-Labor und Administration.
 
+**Mac Mini im Büro** · [Installer und Updates](docs/mac-ocr.md) · [Mac-Paket herunterladen](https://github.com/pipedreams-zz/local-document-intelligence/releases/download/v0.1.0-alpha.2/LDI-Mac-OCR-1.zip)
+
 **Status: Testphase / Release-Kandidat.** Die Büro-Erstinstallation und die
 vollständige Wiederherstellung müssen noch am Zielstandort abgenommen werden.
 Ein erfolgreiches Software-Testprogramm ist keine OCR-Qualitätsgarantie.

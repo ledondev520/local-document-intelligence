@@ -65,3 +65,14 @@ Einrichtungsassistent sind noch nicht enthalten.
 3. Das Image aus dem Export bauen. scripts/container_smoke.py mit LDI_TEST_IMAGE aufrufen, danach zusätzlich LDI_UPGRADE_FROM auf das alte Registry-Image setzen und erneut ausführen.
 4. Nach ausdrücklicher Freigabe aus dem privaten Arbeitsbaum je Schritt `.venv/bin/python scripts/release_action.py TAG AKTION` aufrufen. Erst `main`, nach grüner CI `tag`, nach beiden erfolgreichen Architekturtests und anonymer Manifestprüfung `release`. TAG jeweils durch die konkrete Version mit v-Präfix ersetzen.
 5. Die lokalen Auftragsdateien unter dist bleiben erhalten. Bei unklarem Ausgang die Remote-Referenzen bzw. den Release prüfen. Keinen Auftrag blind wiederholen. Die Tag-Aktion löst die versionierten GitHub-Image-Builds aus.
+
+## Mac-OCR-Paket
+
+Bei Änderungen die ganzzahlige BUILD-Nummer in scripts/mac_ocr/manage.py erhöhen.
+Aus dem geprüften Export vor der Freigabe mit
+`.venv/bin/python scripts/build_mac_ocr.py EXPORTORDNER dist`
+das ZIP erzeugen. Einen leeren Testordner und eine synthetische PDF für die Abnahme nutzen.
+Das Paket unter seinem unveränderten Dateinamen als neues Asset der passenden GitHub-Version
+bereitstellen. Den Auftrag vor dem Upload lokal protokollieren und den von GitHub gemeldeten
+SHA-256-Wert sowie den anonymen Download prüfen. Bestehende Assets nicht überschreiben.
+Der Updater erkennt höhere Buildnummern auch bei Vorabversionen.

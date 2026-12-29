@@ -63,7 +63,7 @@ class Worker:
                     self.extract(job, doc)
                 elif job.stage == "ocr:docling":
                     self.docling_check(job, doc)
-                elif job.stage == "classify":
+                elif job.stage in {"classify", "classify:joint"}:
                     self.classify(job, doc)
                 elif job.stage.startswith("sync:"):
                     self.sync(job, doc)
@@ -174,7 +174,11 @@ class Worker:
         )
         # A manual recheck adds a separate proposal; it never replaces the saved review.
         try:
-            proposal = self.chat.classify(result.sources, self.taxonomy)
+            combined = self.classification_sources(doc, include_docling=False)
+            combined.sources.extend(result.sources)
+            from ldi.ocr_consensus import classify_compared
+
+            proposal = classify_compared(self.chat, combined, self.taxonomy)
             check = {
                 "status": "completed"
                 if proposal.get("coverage", {}).get("complete")
@@ -210,23 +214,50 @@ class Worker:
                     )
                 )
 
+            if check.get("secondary") and d.review_status == "pending":
+                d.proposal = check["secondary"]
+
         self.queue.finish(job, persist)
 
-    def classify(self, job, doc):
-        with self.sessions() as s:
-            artifact = s.scalar(
-                select(Artifact).where(
-                    Artifact.document_id == doc.id,
-                    Artifact.generation == doc.generation,
-                    Artifact.kind == "provenance",
+    def classification_sources(self, doc, include_docling=True):
+        kinds = ["provenance", "docling-check"] if include_docling else ["provenance"]
+        with self.sessions() as session:
+            artifacts = list(
+                session.scalars(
+                    select(Artifact).where(
+                        Artifact.document_id == doc.id,
+                        Artifact.generation == doc.generation,
+                        Artifact.kind.in_(kinds),
+                    )
                 )
             )
-        if artifact is None:
+        primary = next((a for a in artifacts if a.kind == "provenance"), None)
+        if primary is None:
             raise NeedsReview("missing_artifact")
-        path = self.cfg.data_root / artifact.relative_path
-        if not path.exists() or digest(path) != artifact.sha256:
-            raise NeedsReview("missing_artifact")
-        extraction = Extraction.model_validate_json(path.read_text())
+        merged = None
+        root = self.cfg.data_root.resolve()
+        for artifact in sorted(artifacts, key=lambda a: a.kind != "provenance"):
+            path = (root / artifact.relative_path).resolve()
+            if (
+                not path.is_relative_to(root)
+                or not path.is_file()
+                or digest(path) != artifact.sha256
+            ):
+                raise NeedsReview("missing_artifact")
+            extraction = Extraction.model_validate_json(path.read_text())
+            if any(
+                (v.document_id, v.generation, v.sha256) != (doc.id, doc.generation, doc.sha256)
+                for v in extraction.sources
+            ):
+                raise NeedsReview("provenance_mismatch")
+            if merged is None:
+                merged = extraction
+            else:
+                merged.sources.extend(extraction.sources)
+        return merged
+
+    def classify(self, job, doc):
+        extraction = self.classification_sources(doc)
         from ldi.ocr_consensus import classify_compared
 
         proposal = classify_compared(self.chat, extraction, self.taxonomy)
@@ -234,7 +265,7 @@ class Worker:
         def persist(s, d):
             d.proposal = proposal
             # Human-approved fields and their source IDs survive reprocessing.
-            if not d.fields:
+            if job.stage == "classify" and not d.fields:
                 d.review_status = "pending"
             run = s.get(Run, (d.id, d.generation))
             run.coverage = proposal["coverage"]

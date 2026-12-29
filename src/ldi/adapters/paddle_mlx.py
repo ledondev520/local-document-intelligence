@@ -24,6 +24,11 @@ def python_path():
 
 
 def availability(cfg):
+    if cfg.mlx_remote:
+        return {
+            "ready": True,
+            "message": "Mac-OCR-Dienst konfiguriert; MLX-Verfügbarkeit wird beim Auftrag geprüft.",
+        }
     ready = (
         platform.system() == "Darwin"
         and python_path().is_file()
@@ -57,6 +62,11 @@ class PaddleMLXAdapter:
             raise NeedsReview("paddle_cancelled")
 
     def extract(self, path, doc, output):
+        if self.cfg.mlx_remote:
+            from ldi.apple_ocr import remote_extract
+
+            self.check_cancel()
+            return remote_extract(self.cfg, path, doc, mode="paddle-mlx")
         if not availability(self.cfg)["ready"]:
             raise NeedsReview("paddle_models_missing")
         env = {

@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
-const script=fs.readFileSync('src/ldi/review_ui.js','utf8').split('// Status lesen, niemals Formularwerte')[1];
+const script=fs.readFileSync('src/ldi/review_ui.js','utf8').split('// Status lesen, niemals Formularwerte')[1].split('// Nur explizit angeforderte Ergänzungen')[0];
 const nodes={'processing-status':{textContent:''},'load-results':{hidden:true}};
 const original={id:'a',generation:1,revision:0,jobs:[{id:'j',stage:'ocr:docling',state:'pending'}]};
 let reply;

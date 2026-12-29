@@ -62,7 +62,7 @@ class Service:
         link = session.get(Link, (document.id, self.cfg.paperless_base))
         if not link or link.verified_sha256 != document.sha256 or link.remote_id <= 0:
             return None
-        return f"{self.cfg.paperless_base}/documents/{link.remote_id}/details"
+        return f"{self.cfg.paperless_browser_base or self.cfg.paperless_base}/documents/{link.remote_id}/details"
 
     def status(self, document_id, principal):
         with self.sessions() as s:
@@ -169,7 +169,7 @@ class Service:
             "state": state,
             "error": job.error if job else None,
             "fields": list(operation.payload.get("desired", {})) if operation else [],
-            "url": f"{self.cfg.paperless_base}/documents/{link.remote_id}/details"
+            "url": f"{self.cfg.paperless_browser_base or self.cfg.paperless_base}/documents/{link.remote_id}/details"
             if link
             else None,
         }
@@ -286,7 +286,7 @@ class Service:
                     select(Job.id).where(
                         Job.document_id == d.id,
                         Job.generation == d.generation,
-                        Job.stage == "classify",
+                        Job.stage.in_(["classify", "classify:joint"]),
                         Job.state == "succeeded",
                     )
                 )
@@ -334,7 +334,7 @@ class Service:
                 select(Job.id).where(
                     Job.document_id == d.id,
                     Job.generation == d.generation,
-                    Job.stage.in_(["extract", "classify"]),
+                    Job.stage.in_(["extract", "classify", "classify:joint"]),
                     Job.state.in_(["pending", "running", "retry_wait"]),
                 )
             ):
@@ -740,6 +740,55 @@ class Service:
             )
         return {"state": "pending"}
 
+    def request_joint(self, principal, document_id, generation):
+        if principal.role not in {"review", "operator"}:
+            raise Forbidden()
+        with self.sessions.begin() as s:
+            d = self.authorized(s, document_id, principal)
+            if d.generation != generation:
+                raise Conflict()
+            locked = s.execute(
+                update(Document)
+                .where(
+                    Document.id == d.id,
+                    Document.generation == generation,
+                    Document.active.is_(True),
+                )
+                .values(generation=generation)
+            )
+            if locked.rowcount != 1:
+                raise Conflict()
+            if s.scalar(
+                select(Job.id).where(
+                    Job.document_id == d.id,
+                    Job.generation == generation,
+                    Job.stage.in_(["extract", "classify", "ocr:docling"]),
+                    Job.state.in_(["pending", "running", "retry_wait"]),
+                )
+            ):
+                raise NeedsReview("processing_in_progress")
+            job = s.scalar(
+                select(Job).where(
+                    Job.document_id == d.id,
+                    Job.generation == generation,
+                    Job.stage == "classify:joint",
+                )
+            )
+            if job is None:
+                job = Job(document_id=d.id, generation=generation, stage="classify:joint")
+                s.add(job)
+            elif job.state not in {"pending", "running", "retry_wait"}:
+                job.state, job.attempts, job.available = "pending", 0, 0
+            s.add(
+                Audit(
+                    actor=principal.actor,
+                    action="joint_classification",
+                    document_id=d.id,
+                    details={"generation": generation},
+                )
+            )
+            return {"state": job.state or "pending", "generation": generation}
+
     def request_docling(self, principal, document_id, generation):
         if principal.role not in {"review", "operator"}:
             raise Forbidden()
@@ -798,7 +847,7 @@ class Service:
                 select(Job.id).where(
                     Job.document_id == d.id,
                     Job.generation == current,
-                    Job.stage.in_(["extract", "classify"]),
+                    Job.stage.in_(["extract", "classify", "classify:joint"]),
                     Job.state.in_(["pending", "running", "retry_wait"]),
                 )
             ):

@@ -115,21 +115,23 @@ def test_docling_request_idempotent_authorized_and_preserves_review(env, process
     assert any(s.get("engine") == "docling-check" for s in sources)
 
 
-def test_classification_keeps_primary_and_secondary_evidence_separate():
+def test_classification_uses_all_engines_in_one_context():
     from ldi.ocr_consensus import classify_compared
 
     doc = SimpleNamespace(id="d", sha256="s", generation=1)
-    a, b = result(doc, "87,80 EUR", "a"), result(doc, "97,80 EUR", "b")
+    a, b = result(doc, "Total 119 EUR", "a"), result(doc, "Net 90 Tax 19 Expenses 10", "b")
     a.sources[0].engine, b.sources[0].engine = "apple", "paddle"
+    calls = []
 
     class Chat:
         def classify(self, sources, taxonomy):
-            assert len(sources) == 1
-            s = sources[0]
+            calls.append(sources)
+            assert {s.engine for s in sources} == {"apple", "paddle"}
             return {
                 "fields": {
-                    "amount": "87.80" if s.engine == "apple" else "97.80",
-                    "evidence": {"amount": [s.id]},
+                    "amount": "119",
+                    "additional_expenses": "10",
+                    "evidence": {"amount": ["a"], "additional_expenses": ["b"]},
                 },
                 "coverage": {"complete": True},
                 "conflicts": [],
@@ -138,10 +140,45 @@ def test_classification_keeps_primary_and_secondary_evidence_separate():
     proposal = classify_compared(
         Chat(), Extraction(sources=a.sources + b.sources, markdown="", docling={}), None
     )
-    assert proposal["fields"]["amount"] == "87.80"
-    assert proposal["fields"]["evidence"]["amount"] == ["a"]
-    assert proposal["ocr_field_check"]["secondary"]["fields"]["evidence"]["amount"] == ["b"]
-    assert proposal["conflicts"] == ["amount"]
+    assert len(calls) == 1
+    assert proposal["fields"]["evidence"]["additional_expenses"] == ["b"]
+    assert proposal["joint_ocr"]["engines"] == ["apple", "paddle"]
+    assert proposal["conflicts"] == []
+
+
+def test_joint_request_preserves_draft_and_manual_fields(env, processed, principal):
+    cfg, sessions = env
+    service = Service(cfg, sessions, FakeChat())
+    detail = service.review_detail(processed, principal)
+    service.save_draft(
+        processed,
+        principal,
+        detail["revision"],
+        detail["generation"],
+        {"title": "Manueller Entwurf"},
+        "Notiz",
+    )
+    detail = service.review_detail(processed, principal)
+    with pytest.raises(Conflict):
+        service.request_joint(principal, processed, detail["generation"] + 1)
+    with pytest.raises(Forbidden):
+        service.request_joint(
+            principal.model_copy(update={"role": "read"}), processed, detail["generation"]
+        )
+    with pytest.raises(Forbidden):
+        service.request_joint(
+            principal.model_copy(update={"domains": set()}), processed, detail["generation"]
+        )
+    service.request_joint(principal, processed, detail["generation"])
+    service.request_joint(principal, processed, detail["generation"])
+    assert Worker(cfg, sessions, chat=FakeChat()).once()
+    after = service.review_detail(processed, principal)
+    assert after["draft"] == detail["draft"]
+    assert after["fields"] == detail["fields"]
+    assert after["revision"] == detail["revision"]
+    assert after["proposal"]["joint_ocr"]["status"] == "completed"
+    with sessions() as session:
+        assert len(list(session.scalars(select(Job).where(Job.stage == "classify:joint")))) == 1
 
 
 def test_stale_docling_result_cannot_commit(env, processed, principal):
@@ -206,3 +243,43 @@ def test_pages_without_text_reach_review_proposal():
     extraction.docling = {"apple": {"pages": [{"page": 1}, {"page": 2, "status": "no_text"}]}}
     proposal = classify_compared(FakeChat(), extraction, {})
     assert proposal["ocr_pages_without_text"] == [2]
+
+
+def test_joint_rejects_artifact_from_other_generation(env, processed, principal):
+    import json
+
+    from ldi.db import Artifact
+    from ldi.intake import digest
+
+    cfg, sessions = env
+    service = Service(cfg, sessions, FakeChat())
+    before = service.review_detail(processed, principal)
+    with sessions.begin() as s:
+        artifact = s.scalar(
+            select(Artifact).where(Artifact.document_id == processed, Artifact.kind == "provenance")
+        )
+        path = cfg.data_root / artifact.relative_path
+        data = json.loads(path.read_text())
+        data["sources"][0]["generation"] += 1
+        path.write_text(json.dumps(data))
+        artifact.sha256 = digest(path)
+    service.request_joint(principal, processed, before["generation"])
+    assert Worker(cfg, sessions, chat=FakeChat()).once()
+    after = service.review_detail(processed, principal)
+    assert after["proposal"] == before["proposal"]
+    assert (
+        next(j for j in after["jobs"] if j["stage"] == "classify:joint")["state"] == "needs_review"
+    )
+
+
+def test_joint_recheck_does_not_reopen_rejected_review(env, processed, principal):
+    cfg, sessions = env
+    service = Service(cfg, sessions, FakeChat())
+    service.review(processed, principal, 0, "reject", "Synthetische Ablehnung")
+    before = service.review_detail(processed, principal)
+    service.request_joint(principal, processed, before["generation"])
+    assert Worker(cfg, sessions, chat=FakeChat()).once()
+    after = service.review_detail(processed, principal)
+    assert after["review_status"] == "rejected"
+    assert after["revision"] == before["revision"]
+    assert after["fields"] == before["fields"]

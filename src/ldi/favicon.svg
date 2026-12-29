@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>LDI · Lokale Dokumentenintelligenz</title>
+  <path fill="#111315" d="M0 0h32v32H0z"/>
+  <path fill="none" stroke="#dfad61" stroke-width="2" stroke-linejoin="miter" d="M8 5h11l5 5v17H8V5Zm11 0v6h5"/>
+  <path fill="none" stroke="#dfad61" stroke-width="2" d="M12 14v9h8"/>
+  <path fill="#dfad61" d="M18 15h3v3h-3z"/>
+</svg>

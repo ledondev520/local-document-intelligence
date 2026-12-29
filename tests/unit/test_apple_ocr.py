@@ -42,10 +42,11 @@ def extraction(meta):
     )
 
 
-def test_authenticated_job_persists_and_deduplicates(env, pdf):
+@pytest.mark.parametrize("mode", ["docling", "direct", "paddle-mlx", "granite", "paddle"])
+def test_authenticated_job_persists_and_deduplicates(env, pdf, mode):
     cfg, _ = env
     cfg.apple_ocr_token = SecretStr("x" * 40)
-    meta = metadata(pdf)
+    meta = metadata(pdf).model_copy(update={"mode": mode})
     calls = []
 
     class Adapter:
@@ -128,6 +129,47 @@ def test_completed_remote_result_checks_provenance(env, pdf, monkeypatch):
 
 def test_direct_mode_has_distinct_key_and_legacy_docling_key_is_preserved(pdf):
     meta = metadata(pdf)
-    old = meta.model_dump_json(exclude={"mode"})
+    old = meta.model_dump_json(
+        include={"document_id", "sha256", "generation", "force", "languages"}
+    )
     assert meta.key() == hashlib.sha256(old.encode()).hexdigest()
     assert meta.model_copy(update={"mode": "direct"}).key() != meta.key()
+
+
+def test_mlx_options_distinguish_remote_jobs(pdf):
+    meta = metadata(pdf).model_copy(update={"mode": "paddle-mlx"})
+    assert meta.key() != meta.model_copy(update={"paddle_model_version": "1.6"}).key()
+    assert meta.key() != meta.model_copy(update={"paddle_image_ocr": False}).key()
+
+
+def test_mlx_adapter_routes_to_remote_without_local_runtime(env, pdf, monkeypatch):
+    from ldi.adapters.paddle_mlx import PaddleMLXAdapter
+
+    cfg, _ = env
+    cfg.apple_ocr_url = "https://ocr.example.test"
+    cfg.mlx_remote = True
+    result = object()
+    calls = []
+
+    def remote(settings, path, doc, mode):
+        calls.append(mode)
+        return result
+
+    monkeypatch.setattr("ldi.apple_ocr.remote_extract", remote)
+    assert PaddleMLXAdapter(cfg).extract(pdf, object(), pdf.with_suffix(".json")) is result
+    assert calls == ["paddle-mlx"]
+
+
+def test_lab_keys(pdf):
+    meta = metadata(pdf)
+    for mode in ("docling", "direct", "paddle-mlx", "paddle", "granite"):
+        req = meta.model_copy(update={"mode": mode})
+        assert (req.key() != req.model_copy(update={"granite_dpi": 216}).key()) == (
+            mode == "granite"
+        )
+        assert (req.key() != req.model_copy(update={"lab_timeout": 1800}).key()) == (
+            mode in {"granite", "paddle"}
+        )
+        assert (req.key() != req.model_copy(update={"paddle_model_version": "1.6"}).key()) == (
+            mode in {"paddle", "paddle-mlx"}
+        )

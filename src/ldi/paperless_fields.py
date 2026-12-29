@@ -22,6 +22,7 @@ FIELDS = {
     "amount": ("Gesamtbetrag", "monetary", None),
     "net": ("Nettobetrag", "monetary", None),
     "tax": ("Steuerbetrag", "monetary", None),
+    "additional_expenses": ("Zusätzliche Auslagen", "monetary", None),
     "currency": ("Währung", "string", None),
     "invoice_number": ("Rechnungsnummer", "longtext", None),
     "customer_number": ("Kundennummer", "longtext", None),

@@ -8,7 +8,7 @@ Linux/AMD64- und Linux/ARM64-Images. Erst nach erfolgreichem Container-Smoke wer
 Architektur-Images hochgeladen und zu einer gemeinsamen Version verbunden.
 Images liegen unter `ghcr.io/pipedreams-zz/local-document-intelligence`.
 
-Die erste geplante Version ist `v0.1.0-alpha.1`. Verwende sie erst, wenn der
+Der Zielstand ist `v0.1.0-alpha.2`. Verwende sie erst, wenn der
 Workflow „Versionierte Images“ erfolgreich und das Paket öffentlich abrufbar ist.
 Eine vorhandene Git-Version allein bedeutet noch kein fertiges Container-Image.
 
@@ -17,7 +17,7 @@ Eine vorhandene Git-Version allein bedeutet noch kein fertiges Container-Image.
 Unter **Stacks → Add stack → Repository**:
 
 - Repository URL: `https://github.com/pipedreams-zz/local-document-intelligence`
-- Repository reference: der geprüfte Versions-Tag, z. B. `refs/tags/v0.1.0-alpha.1`
+- Repository reference: der geprüfte Versions-Tag, z. B. `refs/tags/v0.1.0-alpha.2`
 - Compose path: `infra/portable/portainer-easy.yml`
 - Repository-Authentifizierung: für dieses öffentliche Repo nicht erforderlich.
 
@@ -25,7 +25,7 @@ Variablen:
 
 | Name | Inhalt |
 |---|---|
-| `LDI_IMAGE` | `ghcr.io/pipedreams-zz/local-document-intelligence:v0.1.0-alpha.1` nach erfolgreicher Veröffentlichung |
+| `LDI_IMAGE` | `ghcr.io/pipedreams-zz/local-document-intelligence:v0.1.0-alpha.2` nach erfolgreicher Veröffentlichung |
 | `LDI_HOST` | Eigener Browserhostname, ohne Schema |
 | `LDI_CHAT_BASE` | Eigener HTTPS-Modellserver mit /v1 |
 | `LDI_CHAT_MODEL` | Exakte Modell-ID |

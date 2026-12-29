@@ -147,7 +147,7 @@ def test_backup_admin_requires_operator_session(env, principal):
     assert client.get(url).status_code == 401
     assert client.post(url, json={"directory": "/tmp"}).status_code == 401
     headers = {"x-ldi-review-session": "operator-session"}
-    assert client.get(url, headers=headers).json() == {"managed": False, "jobs": []}
+    assert client.get(url, headers=headers).json() == {"managed": False, "jobs": [], "host": None}
     assert client.post(url, json={"directory": "/tmp"}, headers=headers).status_code == 409
     assert client.post(url + "/absent/verify", json={}, headers=headers).status_code == 409
 
@@ -222,3 +222,42 @@ def test_secrets_discovery_uses_config_location_not_shell(env, tmp_path, monkeyp
     assert resolve_secrets_directory() == str(folder.resolve())
     with pytest.raises(ValueError):
         resolve_secrets_directory(str(tmp_path / "wrong-explicit"))
+
+
+def test_host_backup_requires_live_heartbeat_and_fixed_destination(env, tmp_path, monkeypatch):
+    import json
+    import time
+
+    from ldi.intake import atomic_write
+
+    cfg, _ = env
+    control = BackupControl(cfg)
+    monkeypatch.setenv("LDI_BACKUP_HOST", "1")
+    assert not control.managed()
+    atomic_write(
+        control.root / "host/status.json",
+        json.dumps({"time": time.time(), "directory": "/host/backups"}).encode(),
+    )
+    assert control.managed()
+    with pytest.raises(ValueError, match="Host"):
+        control.request("/another/directory")
+    job = control.request("/host/backups")
+    assert job["backend"] == "host" and job["state"] == "queued"
+    job["state"] = "completed"
+    control.save(job)
+    assert control.verify(job["id"])["check_pending"]
+    with pytest.raises(ValueError, match="bereits"):
+        control.verify(job["id"])
+
+
+def test_host_destination_cannot_escape(tmp_path):
+    from uuid import uuid4
+
+    from ldi.desktop_backup import destination
+
+    identity = str(uuid4())
+    job = {"id": identity, "destination": str(tmp_path / ("ldi-" + identity))}
+    assert destination(tmp_path, job).parent == tmp_path
+    job["destination"] = str(tmp_path.parent / ("ldi-" + identity))
+    with pytest.raises(ValueError):
+        destination(tmp_path, job)

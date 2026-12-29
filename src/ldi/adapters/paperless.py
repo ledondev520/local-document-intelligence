@@ -8,6 +8,7 @@ from uuid import UUID
 import httpx
 
 from ldi.jobs import NeedsReview
+from ldi.tls import remote_tls
 
 
 class Paperless:
@@ -21,6 +22,7 @@ class Paperless:
                 else {}
             ),
             timeout=cfg.http_timeout,
+            verify=remote_tls(cfg),
             trust_env=False,
             follow_redirects=False,
         )

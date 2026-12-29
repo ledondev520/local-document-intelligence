@@ -11,3 +11,58 @@ document.addEventListener('DOMContentLoaded',()=>{
  nav.addEventListener('click',event=>{if(event.target.closest('a'))setOpen(false);});
  document.addEventListener('click',event=>{if(!header.contains(event.target))setOpen(false);});
 });
+
+// Passkreuze aus tatsächlichen Rahmenkoordinaten, auch nach Resize und Scroll.
+// Nur das Seitenraster: keine Formulareingaben, Tabellenzellen oder PDF-Inhalte.
+document.addEventListener('DOMContentLoaded',()=>{
+ if(!document.querySelector('body>.app-header'))return;
+ const ns='http://www.w3.org/2000/svg',overlay=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+ overlay.id='layout-junctions';overlay.setAttribute('aria-hidden','true');overlay.append(path);document.body.append(overlay);
+ const selector=['body','.app-header','.global-navigation','.global-navigation>a','.page-actions','.workspace>aside','.aside-heading','.doc-card','.catalogue-list','#entries>.entry-row','.workspace>main','#review-status','.document-heading','#paperless-status','.warnings','.review-grid>.panel','.panel-heading','.view-switch','.page-controls','.metadata .field','.review-decision-bar','.work-heading','.work-block','#retrieval-status','#message','#locked','.taxonomy-grid','#list-count','.cards','.cards>article','body>main>section','body>.controls','body>#granite-options','body>#status','body>#preview','body>#preview>summary','#results>.panel','.lab-controls'].join(',');
+ let scheduled=false;
+ const draw=()=>{
+  scheduled=false;
+  const horizontal=[],vertical=[],height=window.innerHeight,width=document.documentElement.clientWidth;
+  for(const el of document.querySelectorAll(selector)){
+   const r=el.getBoundingClientRect(),s=getComputedStyle(el);
+   if(!r.width||!r.height||s.visibility==='hidden'||s.display==='none')continue;
+   let clipTop=0,clipBottom=height,clipLeft=0,clipRight=width;
+   for(let parent=el.parentElement;parent&&parent!==document.body;parent=parent.parentElement){
+    const cs=getComputedStyle(parent),cr=parent.getBoundingClientRect();
+    if(/auto|scroll|hidden|clip/.test(cs.overflowY)){clipTop=Math.max(clipTop,cr.top);clipBottom=Math.min(clipBottom,cr.bottom);}
+    if(/auto|scroll|hidden|clip/.test(cs.overflowX)){clipLeft=Math.max(clipLeft,cr.left);clipRight=Math.min(clipRight,cr.right);}
+   }
+   const edges=[['Top',r.top,true],['Bottom',r.bottom,false],['Left',r.left,true],['Right',r.right,false]];
+   for(const [side,edge,inward]of edges){
+    const thickness=parseFloat(s['border'+side+'Width']);
+    if(!thickness||s['border'+side+'Style']==='none'||s['border'+side+'Color']==='rgba(0, 0, 0, 0)')continue;
+    const center=edge+(inward?1:-1)*thickness/2;
+    if(side==='Top'||side==='Bottom'){
+     if(center>=clipTop&&center<=clipBottom)horizontal.push({p:center,a:Math.max(r.left,clipLeft),b:Math.min(r.right,clipRight)});
+    }else if(center>=clipLeft&&center<=clipRight&&r.bottom>=clipTop&&r.top<=clipBottom)vertical.push({p:center,a:Math.max(r.top,clipTop),b:Math.min(r.bottom,clipBottom)});
+   }
+  }
+  // Die verschiebbaren Spaltentrenner sind ein 1px-Hintergrund statt Border.
+  for(const el of document.querySelectorAll('#sidebar-resizer,#taxonomy-resizer')){
+   const r=el.getBoundingClientRect();if(r.width&&r.height&&getComputedStyle(el).display!=='none')vertical.push({p:r.left+r.width/2,a:r.top,b:r.bottom});
+  }
+  const nodes=new Map();
+  const decision=document.querySelector(".review-decision-bar");
+  const cover=decision?.getBoundingClientRect();
+  for(const h of horizontal)for(const v of vertical){
+   if(v.p<h.a-1||v.p>h.b+1||h.p<v.a-1||h.p>v.b+1)continue;
+   // Pixelmitten halten die 1px-Striche scharf; gleiche Knoten deduplizieren.
+   const x=Math.floor(v.p)+.5,y=Math.floor(h.p)+.5;
+   if(x<0||x>width)continue;
+   // Verdeckte Feldlinien dürfen nicht durch die sticky Freigabeleiste scheinen.
+   if(cover&&x>=cover.left-1&&x<=cover.right+1&&y>cover.top+1&&y<cover.bottom-1)continue;
+   nodes.set(`${x},${y}`,`M${x-4},${y}h8M${x},${y-4}v8`);
+  }
+  const d=[...nodes.values()].join('');if(path.getAttribute('d')!==d)path.setAttribute('d',d);
+ };
+ const schedule=()=>{if(!scheduled){scheduled=true;requestAnimationFrame(draw);}};
+ new ResizeObserver(schedule).observe(document.body);
+ new MutationObserver(records=>{if(records.some(r=>r.target!==overlay&&!overlay.contains(r.target)))schedule();}).observe(document.body,{subtree:true,childList:true,attributes:true,characterData:true});
+ window.addEventListener('resize',schedule);document.addEventListener('scroll',schedule,true);document.addEventListener('toggle',schedule,true);
+ schedule();
+});

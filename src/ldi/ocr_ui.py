@@ -27,6 +27,7 @@ from ldi.adapters.paddle import PaddleAdapter
 from ldi.adapters.paddle import availability as paddle_availability
 from ldi.adapters.paddle_mlx import PaddleMLXAdapter
 from ldi.adapters.paddle_mlx import availability as mlx_availability
+from ldi.apple_ocr import lab_capabilities, remote_extract
 from ldi.jobs import NeedsReview
 from ldi.ocr_hybrid import combine
 from ldi.ocr_preview import render_preview
@@ -57,6 +58,10 @@ def create_ocr_app(
         adapter = active_mlx.get("adapter")
         if adapter is None:
             raise HTTPException(409, "Aktuell läuft kein MLX-Verfahren.")
+        if cfg.mlx_remote:
+            raise HTTPException(
+                409, "Remote-MLX läuft auf dem Mac weiter; Fernabbruch wird noch nicht unterstützt."
+            )
         adapter.cancel_event.set()
         return {"message": "MLX-Abbruch angefordert."}
 
@@ -77,13 +82,43 @@ def create_ocr_app(
             .replace("__OCR_ENGINE__", "Apple Vision" if cfg.ocr_engine == "apple" else "Tesseract")
         )
 
+    def direct_status():
+        if cfg.apple_ocr_url:
+            return {
+                "ready": True,
+                "message": "Apple Vision direkt über den Mac-Dienst konfiguriert. Verbindung wird beim Start geprüft.",
+            }
+        return apple_availability()
+
+    def lab_status(required):
+        status = {"granite": availability(cfg), "paddle": paddle_availability(cfg)}
+        missing = [key for key in required if not status[key]["ready"]]
+        if cfg.apple_ocr_url and missing:
+            remote = lab_capabilities(cfg)
+            for key in missing:
+                name = (
+                    "Granite-Docling"
+                    if key == "granite"
+                    else f"PaddleOCR-VL {cfg.paddle_model_version} (CPU)"
+                )
+                ready = remote.get(key) is True
+                status[key] = {
+                    "ready": ready,
+                    "message": name
+                    + (
+                        " über den Mac-Dienst verfügbar."
+                        if ready
+                        else " im Container nicht eingerichtet und vom Mac-Dienst nicht als verfügbar gemeldet."
+                    ),
+                }
+        return status
+
     @app.get("/capabilities")
     def capabilities():
         return {
-            "granite": availability(cfg),
-            "paddle": paddle_availability(cfg),
+            **lab_status(["granite", "paddle"]),
             "paddle_mlx": mlx_availability(cfg),
-            "apple_direct": apple_availability(),
+            "apple_direct": direct_status(),
             "lab_timeout": True,
         }
 
@@ -106,6 +141,7 @@ def create_ocr_app(
             "compare": ["standard", "full"],
             "compare-granite": ["full", "granite"],
             "compare-paddle": ["full", "paddle"],
+            "direct-mlx": ["apple-direct", "paddle-mlx"],
             "compare-mlx": ["paddle", "paddle-mlx"],
             "compare-direct": ["apple-direct", "paddle"],
             "hybrid": ["apple-direct", "paddle"],
@@ -133,7 +169,13 @@ def create_ocr_app(
                 if variant == "paddle-mlx":
                     active_mlx["adapter"] = adapter
                 try:
-                    extraction = adapter.extract(path, doc, path.parent / "result.json")
+                    if cfg.apple_ocr_url and (
+                        (variant == "granite" and not availability(cfg)["ready"])
+                        or (variant == "paddle" and not paddle_availability(cfg)["ready"])
+                    ):
+                        extraction = remote_extract(settings, path, doc, mode=variant)
+                    else:
+                        extraction = adapter.extract(path, doc, path.parent / "result.json")
                 finally:
                     active_mlx.pop("adapter", None)
             except GraniteIncomplete as error:
@@ -265,25 +307,32 @@ def create_ocr_app(
             "compare-paddle",
             "paddle-mlx",
             "compare-mlx",
+            "direct-mlx",
             "apple-direct",
             "compare-direct",
             "hybrid",
         }:
             raise HTTPException(400, "Unbekannter Modus.")
-        if mode in {"paddle-mlx", "compare-mlx"} and not mlx_availability(cfg)["ready"]:
+        if (
+            mode in {"paddle-mlx", "compare-mlx", "direct-mlx"}
+            and not mlx_availability(cfg)["ready"]
+        ):
             raise HTTPException(409, mlx_availability(cfg)["message"])
-        if mode in {"granite", "compare-granite"} and not availability(cfg)["ready"]:
-            raise HTTPException(409, availability(cfg)["message"])
+        required = []
+        if mode in {"granite", "compare-granite"}:
+            required.append("granite")
+        if mode in {"paddle", "compare-paddle", "compare-direct", "hybrid", "compare-mlx"}:
+            required.append("paddle")
+        if required:
+            status = await run_in_threadpool(lab_status, required)
+            for name in required:
+                if not status[name]["ready"]:
+                    raise HTTPException(409, status[name]["message"])
         if (
-            mode in {"paddle", "compare-paddle", "compare-direct", "hybrid"}
-            and not paddle_availability(cfg)["ready"]
+            mode in {"apple-direct", "compare-direct", "hybrid", "direct-mlx"}
+            and not direct_status()["ready"]
         ):
-            raise HTTPException(409, paddle_availability(cfg)["message"])
-        if (
-            mode in {"apple-direct", "compare-direct", "hybrid"}
-            and not apple_availability()["ready"]
-        ):
-            raise HTTPException(409, apple_availability()["message"])
+            raise HTTPException(409, direct_status()["message"])
         if not busy.acquire(blocking=False):
             raise HTTPException(409, "Eine Erkennung läuft bereits. Bitte warten.")
         try:

@@ -103,6 +103,11 @@ def test_long_document_complete_coverage_and_injection(env):
         assert "tools" not in body and "tool_choice" not in body
         assert "untrusted" in body["messages"][0]["content"]
         payload = json.loads(body["messages"][1]["content"])
+        payload["DATA"] = [
+            {"engine": block["engine"], "page": block["page"], "id": line[0], "text": line[1]}
+            for block in payload["DATA"]
+            for line in block["lines"]
+        ]
         if payload["stage"] == "numeric":
             return httpx.Response(
                 200, json={"choices": [{"message": {"content": '{"claims": []}'}}]}
@@ -180,6 +185,11 @@ def test_multiple_labeled_totals_remain_conflict(env):
 
     def handler(request):
         payload = json.loads(json.loads(request.content)["messages"][1]["content"])
+        payload["DATA"] = [
+            {"engine": block["engine"], "page": block["page"], "id": line[0], "text": line[1]}
+            for block in payload["DATA"]
+            for line in block["lines"]
+        ]
         general = payload["stage"] == "general"
         return httpx.Response(
             200,
@@ -218,3 +228,28 @@ def test_multiple_labeled_totals_remain_conflict(env):
         [source], Taxonomy(cfg.taxonomy)
     )
     assert result["conflicts"] == ["amount"]
+
+
+def test_compact_ocr_payload_keeps_every_reference_and_character():
+    from copy import deepcopy
+
+    from ldi.adapters.chat import compact_payload
+
+    rows = [
+        {"id": f"r{i}", "engine": engine, "page": page, "text": 'Ä "Test"\n| 12,34 € |'}
+        for i, (engine, page) in enumerate(
+            [("apple", 1), ("apple", 1), ("paddle", 1), ("docling-check", 2)]
+        )
+    ]
+    payload = {"stage": "numeric", "DATA": rows}
+    before = deepcopy(payload)
+    wire = compact_payload(payload)
+    restored = [
+        {"engine": b["engine"], "page": b["page"], "id": line[0], "text": line[1]}
+        for b in wire["DATA"]
+        for line in b["lines"]
+    ]
+    assert restored == rows
+    assert payload == before
+    assert len(wire["DATA"]) == 3
+    assert compact_payload({"query": "Test", "DATA": rows}) == {"query": "Test", "DATA": rows}

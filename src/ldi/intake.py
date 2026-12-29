@@ -14,6 +14,7 @@ from filelock import FileLock
 from sqlalchemy import select
 
 from ldi.db import Artifact, Audit, Control, Document, Job, Occurrence, Run, uid
+from ldi.document_formats import accepts_inbox_path
 from ldi.fingerprint import processing_fingerprint
 
 
@@ -81,7 +82,7 @@ class Intake:
         if folder.is_symlink():
             raise ValueError("unsafe_ingested_directory")
         for path in self.cfg.inbox.rglob("*"):
-            if path.is_relative_to(self.cfg.inbox / "ingested") or path.suffix.lower() != ".pdf":
+            if path.is_relative_to(self.cfg.inbox / "ingested") or not accepts_inbox_path(path):
                 continue
             try:
                 st = path.lstat()

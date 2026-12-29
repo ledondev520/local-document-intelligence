@@ -107,7 +107,7 @@ def create_admin_app(cfg, sessions, token, principal, supervisor=None):
 
     @backend.get("/v1/admin/backups")
     def backup_status():
-        return {"managed": backups.managed(), "jobs": backups.history()}
+        return {"managed": backups.managed(), "jobs": backups.history(), "host": backups.host_status()}
 
     @backend.post("/v1/admin/backups")
     def backup_start(body: BackupRequest):

@@ -22,7 +22,7 @@ override = root / "ports.yaml"
 override.write_text(f'services:\n  ldi:\n    ports: ["127.0.0.1:{test_port}:8080"]\n')
 env = {
     **os.environ,
-    "LDI_IMAGE": os.environ["LDI_TEST_IMAGE"],
+    "LDI_IMAGE": os.environ.get("LDI_UPGRADE_FROM") or os.environ["LDI_TEST_IMAGE"],
     "LDI_HOST": "ldi.example.test",
     "LDI_CHAT_BASE": "https://models.example.test/v1",
     "LDI_CHAT_MODEL": "synthetic",
@@ -83,6 +83,13 @@ try:
     cookie = headers["set-cookie"].split(";")[0]
     assert request("/admin", cookie=cookie)[0] == 200
     assert request("/admin-backend/v1/admin/ocr-profiles", cookie=cookie)[0] == 200
+    if os.environ.get("LDI_UPGRADE_FROM"):
+        env["LDI_IMAGE"] = os.environ["LDI_TEST_IMAGE"]
+        run(compose + ["up", "-d", "--force-recreate"])
+        ready()
+        assert request("/admin", cookie=cookie)[0] == 200
+        assert request("/admin-backend/v1/admin/ocr-profiles", cookie=cookie)[0] == 200
+        print("Update mit vorhandenem Volume und bestehender Anmeldung bestanden.")
     run(compose + ["restart"])
     ready()
     assert request("/admin", cookie=cookie)[0] == 200

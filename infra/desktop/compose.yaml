@@ -1,0 +1,45 @@
+# Lokaler Betrieb ohne Traefik. Privates LDI_HOME zuvor separat einrichten.
+name: ldi-desktop
+services:
+  ldi:
+    image: ${LDI_IMAGE:-ghcr.io/pipedreams-zz/local-document-intelligence:v0.1.0-alpha.2}
+    init: true
+    user: '1000:1000'
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ['/tmp:rw,nosuid,nodev,size=2g,mode=1777']
+    environment:
+      LDI_CONFIG: /config/server.yaml
+      LDI_BACKUP_HOST: "1"
+      OMP_NUM_THREADS: '4'
+    ports:
+      - '127.0.0.1:${LDI_OCR_PORT:-18091}:8091'
+      - '127.0.0.1:${LDI_REVIEW_PORT:-18092}:8092'
+      - '127.0.0.1:${LDI_ADMIN_PORT:-18093}:8093'
+    volumes:
+      - type: bind
+        source: ${LDI_HOME:?separaten privaten Datenordner setzen}/config
+        target: /config
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${LDI_HOME:?separaten privaten Datenordner setzen}/data
+        target: /data
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${LDI_HOME:?separaten privaten Datenordner setzen}/inbox
+        target: /inbox
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${LDI_HOME:?separaten privaten Datenordner setzen}/models
+        target: /models
+        read_only: true
+        bind: {create_host_path: false}
+    stop_grace_period: 20m
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; [urllib.request.urlopen('http://127.0.0.1:%s/login' % p, timeout=5).close() for p in (8091,8092,8093)]"]
+      interval: 30s
+      timeout: 20s
+      start_period: 60s
+      retries: 3

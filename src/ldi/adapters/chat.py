@@ -21,26 +21,53 @@ from ldi.extraction import (
     merge_claims,
     profile_for,
 )
+from ldi.grounding import ground, review_issues
 from ldi.jobs import NeedsReview
 from ldi.tables import table_text
+from ldi.tls import remote_tls
+
+
+def compact_payload(payload):
+    """Herkunft einmal pro Block übertragen; jede Zeile behält ihre eigene Beleg-ID."""
+    if not isinstance(payload, dict) or payload.get("stage") not in {
+        "general",
+        "numeric",
+        "document",
+        "contract",
+    }:
+        return payload
+    blocks = []
+    for item in payload.get("DATA", []):
+        engine, page = item.get("engine"), item.get("page")
+        if not blocks or (blocks[-1]["engine"], blocks[-1]["page"]) != (engine, page):
+            blocks.append({"engine": engine, "page": page, "lines": []})
+        blocks[-1]["lines"].append([item["id"], item["text"]])
+    return {**payload, "DATA": blocks}
+
+
+def compact_json(value):
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
 class Chat:
     def __init__(self, cfg, client=None):
         self.cfg = cfg
         self.client = client or httpx.Client(
-            timeout=cfg.http_timeout, trust_env=False, follow_redirects=False
+            timeout=cfg.http_timeout,
+            verify=remote_tls(cfg),
+            trust_env=False,
+            follow_redirects=False,
         )
 
     def json(self, system: str, payload, schema: type[BaseModel]):
         messages = [
             {"role": "system", "content": system},
-            {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+            {"role": "user", "content": compact_json(compact_payload(payload))},
         ]
         # UTF-8 byte count is a conservative upper bound, including schema and answer reserve.
-        cost = len(json.dumps(messages).encode()) + len(
-            json.dumps(schema.model_json_schema()).encode()
-        )
+        cost = sum(len(message["content"].encode()) for message in messages)
+        if self.cfg.chat_format == "json_schema":
+            cost += len(compact_json(schema.model_json_schema()).encode())
         if cost + self.cfg.response_tokens + 256 > self.cfg.context_tokens:
             raise NeedsReview("context_budget")
         response_format: dict[str, Any] = {"type": "json_object"}
@@ -96,11 +123,15 @@ class Chat:
     def request_cost(self, system, payload, schema):
         messages = [
             {"role": "system", "content": system},
-            {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+            {"role": "user", "content": compact_json(compact_payload(payload))},
         ]
         return (
-            len(json.dumps(messages).encode())
-            + len(json.dumps(schema.model_json_schema()).encode())
+            sum(len(message["content"].encode()) for message in messages)
+            + (
+                len(compact_json(schema.model_json_schema()).encode())
+                if self.cfg.chat_format == "json_schema"
+                else 0
+            )
             + self.cfg.response_tokens
             + 512
         )
@@ -117,6 +148,11 @@ class Chat:
 
         if not fits([]):
             raise NeedsReview("context_budget")
+        whole = [
+            dict(id=s.id, engine=s.engine, page=s.page, text=s.text) for s in sources if s.text
+        ]
+        if whole and fits(whole):
+            return [whole]
         for source in sources:
             remaining = source.text
             while remaining:
@@ -222,11 +258,13 @@ class Chat:
         def extract(fields, stage):
             nonlocal sections
             metadata = {
-                "taxonomy": catalogue if stage == "general" else {},
+                "taxonomy": catalogue if stage in {"general", "document"} else {},
                 "allowed_fields": sorted(fields),
                 "stage": stage,
             }
-            for group in self.groups(wire_sources, SYSTEM, metadata, claim_schema(fields)):
+            schema = claim_schema(fields)
+            groups = self.groups(wire_sources, SYSTEM, metadata, schema)
+            for group in groups:
                 if time.monotonic() >= deadline:
                     raise NeedsReview("classification_deadline")
                 try:
@@ -241,19 +279,20 @@ class Chat:
                     )
                 else:
                     for claim in draft.claims:
-                        claim.source_ids = [
-                            references.get(ref, "unknown:" + ref) for ref in claim.source_ids
-                        ]
+                        claim.source_ids = ground(claim, group, references)
                     batches.append((draft, {references[item["id"]] for item in group}, fields))
                 sections += 1
 
-        extract(UNIVERSAL, "general")
+        if self.cfg.context_tokens >= 32768:
+            extract(UNIVERSAL | NUMERIC | PROFILES["contract"], "document")
+        else:
+            extract(UNIVERSAL, "general")
+            initial, _, _ = merge_claims(batches, taxonomy)
+            extract(NUMERIC, "numeric")
+            if profile_for(initial.get("type")) == "contract":
+                extract(PROFILES["contract"], "contract")
         fields, issues, conflicts = merge_claims(batches, taxonomy)
         profile = profile_for(fields.get("type"))
-        extract(NUMERIC, "numeric")
-        if profile == "contract":
-            extract(PROFILES[profile], profile)
-        fields, issues, conflicts = merge_claims(batches, taxonomy)
         if (
             not any(
                 v
@@ -281,8 +320,8 @@ class Chat:
                 "complete": not processing_issues,
             },
             "conflicts": sorted(set(conflicts)),
-            "validation_issues": issues + processing_issues,
+            "validation_issues": review_issues(issues + processing_issues, fields),
             "schema_version": 2,
-            "prompt_version": "classification-7-dual",
+            "prompt_version": "classification-10-document",
             "profile": profile,
         }

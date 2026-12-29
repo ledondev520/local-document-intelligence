@@ -160,3 +160,38 @@ def test_natural_question_and_exact_totals(env, processed, principal):
         service.totals(principal.model_copy(update={"domains": {"forbidden"}}), "EUR")["included"]
         == 0
     )
+
+
+def test_additional_expenses_require_consistent_total():
+    p = Proposal(amount="119", net="90", tax="19", additional_expenses="10", currency="EUR")
+    assert str(p.additional_expenses) == "10"
+    with pytest.raises(ValueError):
+        Proposal(amount="118", net="90", tax="19", additional_expenses="10", currency="EUR")
+    for value in ("NaN", "Infinity", "-Infinity"):
+        with pytest.raises(ValueError):
+            Proposal(additional_expenses=value, currency="EUR")
+    with pytest.raises(ValueError):
+        Proposal(additional_expenses="10")
+
+
+def test_review_expenses_error_and_evidence(env, processed, principal):
+    cfg, sessions = env
+    cfg.principals = [principal]
+    client = TestClient(create_app(cfg, sessions), raise_server_exceptions=False)
+    headers = {"Authorization": "Bearer " + principal.token.get_secret_value()}
+    service = Service(cfg, sessions, None)
+    fields = service.review_detail(processed, principal)["proposal"]["fields"]
+    fields.update(amount="119", net="90", tax="19", additional_expenses="10", currency="EUR")
+    evidence = service.sources(processed, principal)[0]["id"]
+    for key in ("amount", "net", "tax", "currency"):
+        fields.setdefault("evidence", {})[key] = [evidence]
+    body = {"revision": 0, "action": "correct", "reason": "Synthetische Prüfung", "fields": fields}
+    assert client.post("/v1/reviews/" + processed, headers=headers, json=body).status_code == 422
+    fields["evidence"]["additional_expenses"] = [evidence]
+    fields["amount"] = "118"
+    response = client.post("/v1/reviews/" + processed, headers=headers, json=body)
+    assert response.status_code == 422
+    assert response.json()["error"] == "inconsistent_amounts"
+    fields["amount"] = "119"
+    assert client.post("/v1/reviews/" + processed, headers=headers, json=body).status_code == 200
+    assert service.review_detail(processed, principal)["fields"]["additional_expenses"] == "10"

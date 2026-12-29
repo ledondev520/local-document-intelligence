@@ -120,10 +120,21 @@ def test_contract_routing_and_exact_budget(env):
     def handler(request):
         body = json.loads(request.content)
         payload = json.loads(body["messages"][1]["content"])
+        payload["DATA"] = [
+            {"engine": block["engine"], "page": block["page"], "id": line[0], "text": line[1]}
+            for block in payload["DATA"]
+            for line in block["lines"]
+        ]
         captured.append(payload)
         assert (
-            len(json.dumps(body["messages"]).encode())
-            + len(json.dumps(body["response_format"]["json_schema"]["schema"]).encode())
+            sum(len(message["content"].encode()) for message in body["messages"])
+            + len(
+                json.dumps(
+                    body["response_format"]["json_schema"]["schema"],
+                    ensure_ascii=False,
+                    separators=(",", ":"),
+                ).encode()
+            )
             + cfg.response_tokens
             + 512
             <= cfg.context_tokens
@@ -198,6 +209,11 @@ def test_specialist_failure_preserves_general_metadata(env):
 
     def handler(request):
         payload = json.loads(json.loads(request.content)["messages"][1]["content"])
+        payload["DATA"] = [
+            {"engine": block["engine"], "page": block["page"], "id": line[0], "text": line[1]}
+            for block in payload["DATA"]
+            for line in block["lines"]
+        ]
         content = (
             json.dumps({"claims": [claim("type", "contract"), claim("title", "Vertrag")]})
             if payload["stage"] == "general"
@@ -247,6 +263,11 @@ def test_large_private_catalogue_selects_only_document_matches(env, tmp_path):
 
     def handler(request):
         payload = json.loads(json.loads(request.content)["messages"][1]["content"])
+        payload["DATA"] = [
+            {"engine": block["engine"], "page": block["page"], "id": line[0], "text": line[1]}
+            for block in payload["DATA"]
+            for line in block["lines"]
+        ]
         seen.append(payload)
         return httpx.Response(
             200,

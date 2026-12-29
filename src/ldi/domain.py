@@ -5,6 +5,7 @@ from decimal import Decimal
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic_core import PydanticCustomError
 
 from ldi.taxonomy import Taxonomy  # noqa: F401
 
@@ -53,6 +54,7 @@ class Proposal(BaseModel):
     amount: Decimal | None = None
     net: Decimal | None = None
     tax: Decimal | None = None
+    additional_expenses: Decimal | None = None
     currency: str | None = Field(default=None, pattern=r"^[A-Z]{3}$")
     invoice_number: str | None = None
     customer_number: str | None = None
@@ -69,14 +71,21 @@ class Proposal(BaseModel):
 
     @model_validator(mode="after")
     def amounts(self):
-        amounts = [v for v in (self.amount, self.net, self.tax) if v is not None]
+        amounts = [
+            v for v in (self.amount, self.net, self.tax, self.additional_expenses) if v is not None
+        ]
         if any(not v.is_finite() for v in amounts):
             raise ValueError("Betrag nicht endlich")
         if amounts and not self.currency:
             raise ValueError("Währung fehlt")
         if self.amount is not None and self.net is not None and self.tax is not None:
-            if abs(self.amount - self.net - self.tax) > Decimal("0.01"):
-                raise ValueError("Beträge widersprüchlich")
+            if abs(
+                self.amount - self.net - self.tax - (self.additional_expenses or Decimal("0"))
+            ) > Decimal("0.01"):
+                raise PydanticCustomError(
+                    "inconsistent_amounts",
+                    "Gesamtbetrag muss Netto plus Steuer plus zusätzliche Auslagen entsprechen",
+                )
         return self
 
 
@@ -114,6 +123,7 @@ class Claim(BaseModel):
         "amount",
         "net",
         "tax",
+        "additional_expenses",
         "currency",
         "invoice_number",
         "contract_reference",

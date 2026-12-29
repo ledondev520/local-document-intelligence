@@ -212,3 +212,17 @@ werden weiterhin nicht ausgegeben. Die Dokumentprüfung erläutert bekannte
 Ursachen; Apple-Quellen und manuelle Reviewwerte bleiben erhalten. Bereits
 abgeschlossene Läufe werden nicht nachträglich verändert. Synthetische
 Schutztests sind keine Qualitätsabnahme des Modells.
+
+## Docker Desktop mit Mac-Dienst
+
+Das Labor fragt den authentifizierten Mac-Dienst über `GET /lab-capabilities`
+nach Granite-Docling und PaddleOCR-VL auf der CPU. Im Container installierte
+Verfahren haben Vorrang. Fehlen sie, nutzt das Labor die vorhandenen
+Modelle des Macs. Beide Dienste müssen dafür die Laborerweiterung unterstützen.
+Die gewählte Paddle-Version muss zum Modellordner auf dem Mac passen.
+
+Die Vergleiche laufen nacheinander. Hybrid kombiniert Paddle CPU und Apple Vision
+direkt. Für Granite überträgt LDI Auflösung und Wiederholungsstrafe.
+Das Zeitlimit je Laborlauf wird für Granite und Paddle CPU an den Mac übermittelt.
+Die produktive OCR-Auswahl bleibt unverändert. Wie bei anderen Mac-Aufträgen
+bleiben die Ergebnisse im privaten Auftragsverzeichnis des Dienstes gespeichert.

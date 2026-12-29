@@ -29,7 +29,34 @@ class BackupControl:
             reverse=True,
         )
 
+    def host_status(self):
+        if os.environ.get("LDI_BACKUP_HOST") != "1":
+            return None
+        try:
+            status = json.loads((self.root / "host/status.json").read_text())
+            if time.time() - status["time"] < 20:
+                return status
+        except (OSError, ValueError, KeyError):
+            pass
+        return None
+
+    def host_command(self, identity, operation):
+        if not self.managed():
+            raise ValueError("Host-Sicherungsdienst nicht erreichbar")
+        job = next((j for j in self.history() if j["id"] == identity), None)
+        if not job or job["state"] != "completed":
+            raise ValueError("Vollständige Sicherung auswählen")
+        command = self.root / "host/commands" / (identity + ".json")
+        with FileLock(str(self.root / "host/commands.lock")):
+            if command.exists():
+                raise ValueError("Prüfung bereits angefordert")
+            atomic_write(command, json.dumps({"id": identity, "operation": operation}).encode())
+        return {**job, "check_pending": True}
+
     def managed(self):
+        if os.environ.get("LDI_BACKUP_HOST") == "1":
+            return self.host_status() is not None
+
         marker = self.cfg.data_root / "launcher" / "backup-ready"
         if not marker.exists():
             return False
@@ -47,6 +74,20 @@ class BackupControl:
                 )
             if any(j["state"] in {"queued", "running"} for j in self.history()):
                 raise ValueError("Eine Sicherung ist bereits angefordert oder läuft")
+            if os.environ.get("LDI_BACKUP_HOST") == "1":
+                status = self.host_status()
+                if not status or directory.strip() != status["directory"]:
+                    raise ValueError("Nur den am Host eingerichteten Sicherungsordner verwenden")
+                identity = str(uuid4())
+                job = dict(
+                    id=identity,
+                    created=time.time(),
+                    state="queued",
+                    backend="host",
+                    destination=str(Path(status["directory"]) / ("ldi-" + identity)),
+                )
+                self.save(job)
+                return job
             parent = Path(directory).expanduser()
             if not parent.is_absolute() or not parent.is_dir():
                 raise ValueError(
@@ -96,6 +137,8 @@ class BackupControl:
                 self.save(job)
 
     def verify(self, identity):
+        if os.environ.get("LDI_BACKUP_HOST") == "1":
+            return self.host_command(identity, "verify")
         from ldi.backup import verify_manifest
 
         job = next((j for j in self.history() if j["id"] == identity), None)
@@ -115,6 +158,8 @@ class BackupControl:
         return job
 
     def probe(self, identity):
+        if os.environ.get("LDI_BACKUP_HOST") == "1":
+            return self.host_command(identity, "probe")
         from ldi.backup import probe_restore
 
         job = self.verify(identity)

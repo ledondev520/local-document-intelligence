@@ -84,7 +84,11 @@ class ProductionExtractor:
             if self.cfg.extraction_mode == "apple_direct":
                 adapter, engine = AppleVisionAdapter(self.cfg), "apple"
             else:
-                adapter = PaddleMLXAdapter(self.cfg) if self.cfg.paddle_backend == "mlx" else PaddleAdapter(self.cfg)
+                adapter = (
+                    PaddleMLXAdapter(self.cfg)
+                    if self.cfg.paddle_backend == "mlx"
+                    else PaddleAdapter(self.cfg)
+                )
                 engine = "paddle"
             result = tagged(adapter.extract(path, doc, output), engine, doc)
             return result.model_copy(update={"views": {engine: result.markdown}})
@@ -149,7 +153,11 @@ class ProductionExtractor:
 
 
 def same_value(key, left, right):
-    if key in {"amount", "net", "tax"} and left is not None and right is not None:
+    if (
+        key in {"amount", "net", "tax", "additional_expenses"}
+        and left is not None
+        and right is not None
+    ):
         try:
             return Decimal(str(left)) == Decimal(str(right))
         except InvalidOperation:
@@ -160,36 +168,19 @@ def same_value(key, left, right):
 
 
 def classify_compared(chat, extraction, taxonomy):
-    """Getrennte Metadatenvorschläge verhindern eine stille Vermischung der Lesarten."""
-    apple = [s for s in extraction.sources if s.engine == "apple"]
-    paddle = [s for s in extraction.sources if s.engine == "paddle"]
-    primary = chat.classify(apple or extraction.sources, taxonomy)
-    primary["ocr_comparison"] = extraction.docling.get("ocr_comparison")
+    """Gemeinsamer Kontext; Originalquellen und Beleg-IDs bleiben getrennt erhalten."""
+    sources = sorted(
+        extraction.sources, key=lambda source: (source.page, source.engine or "")
+    )
+    proposal = chat.classify(sources, taxonomy)
+    proposal["ocr_comparison"] = extraction.docling.get("ocr_comparison")
     apple_meta = extraction.docling.get("apple", extraction.docling)
-    primary["ocr_pages_without_text"] = [
+    proposal["ocr_pages_without_text"] = [
         page["page"] for page in apple_meta.get("pages", []) if page.get("status") == "no_text"
     ]
-    if not apple or not paddle:
-        return primary
-    try:
-        secondary = chat.classify(paddle, taxonomy)
-    except Exception as exc:
-        primary["ocr_field_check"] = {"status": "incomplete", "error": type(exc).__name__}
-        return primary
-    secondary_complete = secondary.get("coverage", {}).get("complete", False)
-    primary["ocr_field_check"] = {
-        "status": "completed" if secondary_complete else "incomplete",
-        "secondary": secondary,
+    proposal["joint_ocr"] = {
+        "version": 1,
+        "engines": sorted({source.engine or "docling" for source in sources}),
+        "status": "completed" if proposal.get("coverage", {}).get("complete") else "incomplete",
     }
-    fields, alternatives = primary.get("fields", {}), secondary.get("fields", {})
-    differences = [
-        key
-        for key in sorted(set(fields) | set(alternatives))
-        if key != "evidence" and not same_value(key, fields.get(key), alternatives.get(key))
-    ]
-    primary["ocr_field_check"]["differences"] = differences
-    # Free prose differs naturally. Structured discrepancies must be explicitly reviewed.
-    primary["conflicts"] = sorted(
-        set(primary.get("conflicts", [])) | (set(differences) - {"title", "summary"})
-    )
-    return primary
+    return proposal

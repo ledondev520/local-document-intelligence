@@ -202,3 +202,82 @@ def test_granite_options_and_incomplete_comparison(env, pdf, monkeypatch):
             client.post("/convert?" + query, content=pdf.read_bytes(), headers=headers).status_code
             == 422
         )
+
+
+def test_mac_bridge_direct_mlx_without_cpu(env, pdf, monkeypatch):
+    from conftest import FakeExtractor
+
+    cfg, _ = env
+    cfg = cfg.model_copy(update={"apple_ocr_url": "https://mac.example", "mlx_remote": True})
+    monkeypatch.setattr("ldi.ocr_ui.lab_capabilities", lambda cfg: {})
+    monkeypatch.setattr("ldi.ocr_ui.apple_availability", lambda: {"ready": False})
+    monkeypatch.setattr("ldi.ocr_ui.mlx_availability", lambda cfg: {"ready": True})
+    app = create_ocr_app(
+        cfg, apple_factory=lambda _: FakeExtractor(), mlx_factory=lambda _: FakeExtractor()
+    )
+    client = TestClient(app, base_url="http://localhost")
+    assert client.get("/capabilities").json()["apple_direct"]["ready"]
+    page = client.get("/").text
+    assert 'value="direct-mlx"' in page
+    token = re.search(r"'X-LDI-OCR-Token':'([^']+)'", page).group(1)
+    headers = {"x-ldi-ocr-token": token}
+    result = client.post("/convert?mode=direct-mlx", content=pdf.read_bytes(), headers=headers)
+    assert len(result.json()["results"]) == 2
+    assert (
+        client.post(
+            "/convert?mode=compare-mlx", content=pdf.read_bytes(), headers=headers
+        ).status_code
+        == 409
+    )
+
+
+def test_remote_lab_modes(env, pdf, monkeypatch):
+    from conftest import FakeExtractor
+
+    cfg, _ = env
+    cfg = cfg.model_copy(update={"apple_ocr_url": "https://mac.example"})
+    monkeypatch.setattr(
+        "ldi.ocr_ui.lab_capabilities", lambda cfg: {"granite": True, "paddle": True}
+    )
+    monkeypatch.setattr("ldi.ocr_ui.mlx_availability", lambda cfg: {"ready": True})
+    calls = []
+
+    def remote(settings, path, doc, mode):
+        calls.append(
+            (
+                mode,
+                settings.granite_dpi,
+                settings.granite_repetition_penalty,
+                settings.process_timeout,
+            )
+        )
+        return FakeExtractor().extract(path, doc, path.parent / "fake.json")
+
+    monkeypatch.setattr("ldi.ocr_ui.remote_extract", remote)
+
+    def fake(cfg):
+        return FakeExtractor()
+
+    client = TestClient(
+        create_ocr_app(cfg, fake, apple_factory=fake, mlx_factory=fake), base_url="http://localhost"
+    )
+    token = re.search(r"'X-LDI-OCR-Token':'([^']+)'", client.get("/").text).group(1)
+    assert all(
+        v["ready"] for v in client.get("/capabilities").json().values() if isinstance(v, dict)
+    )
+    for mode in (
+        "granite",
+        "compare-granite",
+        "paddle",
+        "compare-paddle",
+        "compare-direct",
+        "compare-mlx",
+        "hybrid",
+    ):
+        resp = client.post(
+            f"/convert?mode={mode}&dpi=216&repetition_penalty=1.2&timeout_minutes=20",
+            content=pdf.read_bytes(),
+            headers={"x-ldi-ocr-token": token},
+        )
+        assert resp.status_code == 200, mode
+        assert calls[-1] == ("granite" if "granite" in mode else "paddle", 216, 1.2, 1200)

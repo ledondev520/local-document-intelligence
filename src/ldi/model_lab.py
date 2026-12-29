@@ -14,6 +14,7 @@ from ldi.adapters.chat import Chat
 from ldi.db import Audit, Control, Evidence
 from ldi.domain import Proposal, Source, Taxonomy
 from ldi.service import Conflict, Forbidden, Service
+from ldi.tls import remote_tls
 
 FIELDS = [k for k in Proposal.model_fields if k not in {"domain", "evidence"}]
 
@@ -25,7 +26,9 @@ class ModelLab:
         self.threads = []
 
     def models(self):
-        with httpx.Client(timeout=20, trust_env=False, follow_redirects=False) as client:
+        with httpx.Client(
+            timeout=20, verify=remote_tls(self.cfg), trust_env=False, follow_redirects=False
+        ) as client:
             r = client.get(
                 self.cfg.chat_base + "/models",
                 headers={"Authorization": "Bearer " + self.cfg.chat_token.get_secret_value()}
@@ -75,7 +78,7 @@ class ModelLab:
                     "results": [],
                     "created": time.time(),
                     "taxonomy": taxonomy.fingerprint(),
-                    "prompt": "classification-6",
+                    "prompt": "classification-10-document",
                     "feedback": {},
                     "reference": doc.fields if doc.review_status == "approved" else {},
                 }
@@ -114,7 +117,12 @@ class ModelLab:
                     )
                 )
                 try:
-                    proposal = chat.classify(sources, taxonomy)
+                    from ldi.domain import Extraction
+                    from ldi.ocr_consensus import classify_compared
+
+                    proposal = classify_compared(
+                        chat, Extraction(sources=sources, markdown="", docling={}), taxonomy
+                    )
                     result = {"model": model, "state": "succeeded", "proposal": proposal}
                 except Exception as error:
                     result = {"model": model, "state": "failed", "error": type(error).__name__}

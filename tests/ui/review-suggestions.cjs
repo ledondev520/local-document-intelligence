@@ -1,0 +1,15 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const code=fs.readFileSync('src/ldi/review_ui.js','utf8');
+const ctx={};vm.createContext(ctx);
+vm.runInContext(code.slice(code.indexOf('function emptyValue('),code.indexOf('function valueLabel('))+code.slice(code.indexOf('function visibleIssues('),code.indexOf("$('fill-suggestions').onclick")),ctx);
+const proposal={fields:{title:'Neu',amount:'119.00',net:'90',tax:'19',additional_expenses:'10',currency:'EUR',evidence:{title:['a'],amount:['a'],net:['a'],tax:['old'],additional_expenses:['a'],currency:['fake']}},conflicts:['net'],validation_issues:[]};
+const draft={title:'Manuell',amount:'119',additional_expenses:'10',evidence:{additional_expenses:['existing']}};
+const before=JSON.stringify(draft);
+const result=ctx.suggestedAdditions(proposal,draft,[{id:'a',generation:2},{id:'old',generation:1}],2);
+assert.deepEqual(Object.keys(result),['amount']); // same value, missing evidence only
+assert.equal(JSON.stringify(draft),before);
+proposal.conflicts=[];proposal.validation_issues=[{field:'net'}];
+assert(!ctx.suggestedAdditions(proposal,draft,[{id:'a',generation:2}],2).net);
+proposal.validation_issues=[];
+assert.equal(ctx.suggestedAdditions(proposal,draft,[{id:'a',generation:2}],2).net.value,'90');
+console.log('Manuelle Werte, vorhandene Belege, Konflikte, ungültige und alte Quellen geschützt.');

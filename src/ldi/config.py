@@ -27,6 +27,7 @@ class Settings(BaseModel):
     apple_ocr_url: str | None = None
     apple_ocr_token: SecretStr = SecretStr("")
     apple_ocr_ca: Path | None = None
+    mlx_remote: bool = False
     chat_base: str = "http://127.0.0.1:9931/v1"
     chat_model: str = "ggml-org/gemma-4-12B-it-GGUF:Q8_0"
     chat_token: SecretStr = SecretStr("")
@@ -38,6 +39,7 @@ class Settings(BaseModel):
     qdrant_base: str | None = None
     qdrant_token: SecretStr = SecretStr("")
     paperless_base: str = "http://127.0.0.1:8000"
+    paperless_browser_base: str | None = None
     paperless_token: SecretStr = SecretStr("")
     paperless_enabled: bool = False
     paperless_catalogue_view_users: list[int] = Field(default_factory=list)
@@ -46,6 +48,7 @@ class Settings(BaseModel):
     client_token: SecretStr = SecretStr("")
     principals: list[Principal] = Field(default_factory=list)
     remote_allowlist: set[str] = Field(default_factory=set)
+    remote_ca: Path | None = None
     max_bytes: int = Field(default=50_000_000, ge=1024)
     max_pages: int = Field(default=200, ge=1)
     process_timeout: int = Field(default=600, ge=1)
@@ -75,6 +78,20 @@ class Settings(BaseModel):
 
     @model_validator(mode="after")
     def validate_settings(self):
+        if self.paperless_browser_base:
+            u = urlsplit(self.paperless_browser_base)
+            if (
+                u.scheme not in {"http", "https"}
+                or not u.hostname
+                or u.username
+                or u.password
+                or u.path.strip("/")
+                or u.query
+                or u.fragment
+                or (u.scheme == "http" and u.hostname not in {"127.0.0.1", "localhost", "::1"})
+            ):
+                raise ValueError("Paperless-Browseradresse benötigt HTTPS oder lokales HTTP")
+            self.paperless_browser_base = self.paperless_browser_base.rstrip("/")
         if self.public_origin:
             p = urlsplit(self.public_origin)
             if (
@@ -88,6 +105,8 @@ class Settings(BaseModel):
             ):
                 raise ValueError("Öffentliche Oberfläche benötigt einen HTTPS-Ursprung")
             self.public_origin = self.public_origin.rstrip("/")
+        if self.mlx_remote and not self.apple_ocr_url:
+            raise ValueError("Remote-MLX benötigt den authentifizierten Mac-OCR-Dienst")
         if self.apple_ocr_url and len(self.apple_ocr_token.get_secret_value()) < 32:
             raise ValueError("Apple-OCR benötigt ein privates Token mit mindestens 32 Zeichen")
         for name in (

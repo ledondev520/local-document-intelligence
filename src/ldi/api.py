@@ -97,7 +97,12 @@ def create_app(cfg, sessions, chat=None):
 
     @app.exception_handler(ValidationError)
     async def value_handler(request, exc):
-        return JSONResponse({"error": "invalid_values"}, status_code=422)
+        code = (
+            "inconsistent_amounts"
+            if any(e["type"] == "inconsistent_amounts" for e in exc.errors())
+            else "invalid_values"
+        )
+        return JSONResponse({"error": code}, status_code=422)
 
     @app.exception_handler(Forbidden)
     async def forbidden_handler(request, exc):
@@ -428,6 +433,10 @@ def create_app(cfg, sessions, chat=None):
     @app.post("/v1/jobs/{job_id}/retry")
     def retry(job_id: str, p=Depends(operator)):
         return service.retry(p, job_id)
+
+    @app.post("/v1/documents/{document_id}/ocr/joint")
+    def joint_check(document_id: str, body: OCRCheckRequest, p=Depends(reviewer)):
+        return service.request_joint(p, document_id, body.generation)
 
     @app.post("/v1/documents/{document_id}/ocr/docling")
     def docling_check(document_id: str, body: OCRCheckRequest, p=Depends(reviewer)):

@@ -123,6 +123,7 @@ class BrowserGate:
             "/auth.css",
             "/theme.css",
             "/theme.js",
+            "/favicon.svg",
         }
         agent = path.startswith("/v1/")  # independent read-only Bearer gateway
         authenticated = self.store.valid(cookie(scope))

@@ -13,12 +13,14 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Literal
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
 from filelock import FileLock
 from pydantic import BaseModel, Field
 
+from ldi.adapters import granite, paddle
 from ldi.domain import Extraction
 from ldi.intake import atomic_write
 from ldi.jobs import NeedsReview
@@ -28,14 +30,47 @@ class OCRRequest(BaseModel):
     document_id: str = Field(pattern=r"^[0-9a-f-]{36}$")
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     generation: int = Field(ge=1)
-    mode: str = Field(default="docling", pattern="^(docling|direct)$")
+    mode: str = Field(default="docling", pattern="^(docling|direct|paddle-mlx|granite|paddle)$")
+    paddle_model_version: Literal["1.5", "1.6"] = "1.5"
+    paddle_image_ocr: bool = True
+    granite_dpi: int = Field(default=144, ge=96, le=216)
+    granite_repetition_penalty: float = Field(default=1.05, ge=1, le=1.2)
+    lab_timeout: int = Field(default=600, ge=1, le=7200)
     force: bool
     languages: list[str] = Field(min_length=1, max_length=10)
 
     def key(self):
         # Preserve pre-existing Docling job/outbox keys, including uncertain uploads.
-        payload = self.model_dump_json(exclude={"mode"} if self.mode == "docling" else set())
+        exclude = (
+            {"paddle_model_version", "paddle_image_ocr"}
+            if self.mode not in {"paddle-mlx", "paddle"}
+            else set()
+        )
+        if self.mode != "granite":
+            exclude.update({"granite_dpi", "granite_repetition_penalty"})
+        if self.mode not in {"granite", "paddle"}:
+            exclude.add("lab_timeout")
+        if self.mode == "docling":
+            exclude.add("mode")
+        payload = self.model_dump_json(exclude=exclude)
         return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def lab_capabilities(cfg):
+    verify = ssl.create_default_context(cafile=str(cfg.apple_ocr_ca)) if cfg.apple_ocr_ca else True
+    try:
+        with httpx.Client(
+            base_url=cfg.apple_ocr_url, verify=verify, trust_env=False, timeout=4
+        ) as client:
+            response = client.get(
+                "/lab-capabilities",
+                headers={"Authorization": "Bearer " + cfg.apple_ocr_token.get_secret_value()},
+                params={"version": cfg.paddle_model_version},
+            )
+            response.raise_for_status()
+            return response.json()
+    except (httpx.HTTPError, ValueError):
+        return {}
 
 
 def remote_extract(cfg, path, doc, mode="docling"):
@@ -44,7 +79,12 @@ def remote_extract(cfg, path, doc, mode="docling"):
         sha256=doc.sha256,
         generation=doc.generation,
         force=cfg.full_page_ocr,
+        granite_dpi=cfg.granite_dpi,
+        granite_repetition_penalty=cfg.granite_repetition_penalty,
+        lab_timeout=min(7200, cfg.process_timeout),
         mode=mode,
+        paddle_model_version=cfg.paddle_model_version,
+        paddle_image_ocr=cfg.paddle_image_ocr,
         languages=cfg.languages,
     )
     key = meta.key()
@@ -113,6 +153,11 @@ def remote_extract(cfg, path, doc, mode="docling"):
                 atomic_write(record, json.dumps(prior).encode())
                 return result
             if status.get("state") == "failed":
+                if mode == "granite" and status.get("reason") in {
+                    "granite_repetition_loop",
+                    "granite_output_truncated",
+                }:
+                    raise granite.GraniteIncomplete(status["reason"], status["page"])
                 raise NeedsReview("apple_ocr_failed_review_required")
             if status.get("state") not in {"queued", "running"}:
                 raise NeedsReview("apple_ocr_invalid_state")
@@ -133,8 +178,8 @@ def create_apple_app(cfg, adapter_factory=None):
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     pool = ThreadPoolExecutor(max_workers=1)
 
-    def save(folder, state):
-        atomic_write(folder / "status.json", json.dumps({"state": state}).encode())
+    def save(folder, state, **details):
+        atomic_write(folder / "status.json", json.dumps({"state": state, **details}).encode())
 
     def execute(folder, meta):
         save(folder, "running")
@@ -150,14 +195,32 @@ def create_apple_app(cfg, adapter_factory=None):
             local = cfg.model_copy(
                 update={
                     "apple_ocr_url": None,
+                    "mlx_remote": False,
                     "ocr_engine": "apple",
                     "full_page_ocr": meta.force,
                     "languages": meta.languages,
+                    "granite_dpi": meta.granite_dpi,
+                    "granite_repetition_penalty": meta.granite_repetition_penalty,
+                    "process_timeout": meta.lab_timeout
+                    if meta.mode in {"granite", "paddle"}
+                    else cfg.process_timeout,
+                    "paddle_model_version": meta.paddle_model_version,
+                    "paddle_image_ocr": meta.paddle_image_ocr,
                 }
             )
             from ldi.adapters.apple_vision import AppleVisionAdapter
+            from ldi.adapters.paddle_mlx import PaddleMLXAdapter
 
-            selected = factory if meta.mode == "docling" or adapter_factory else AppleVisionAdapter
+            selected = (
+                adapter_factory
+                or {
+                    "docling": factory,
+                    "direct": AppleVisionAdapter,
+                    "granite": granite.GraniteAdapter,
+                    "paddle": paddle.PaddleAdapter,
+                    "paddle-mlx": PaddleMLXAdapter,
+                }[meta.mode]
+            )
             result = selected(local).extract(
                 source,
                 SimpleNamespace(
@@ -167,6 +230,8 @@ def create_apple_app(cfg, adapter_factory=None):
             )
             atomic_write(folder / "result.json", result.model_dump_json().encode())
             save(folder, "completed")
+        except granite.GraniteIncomplete as exc:
+            save(folder, "failed", reason=exc.reason, page=exc.page)
         except Exception:
             save(folder, "failed")
         finally:
@@ -202,6 +267,14 @@ def create_apple_app(cfg, adapter_factory=None):
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
         return response
+
+    @app.get("/lab-capabilities")
+    def lab_status(version: Literal["1.5", "1.6"]):
+        local = cfg.model_copy(update={"paddle_model_version": version})
+        return {
+            "granite": granite.availability(local)["ready"],
+            "paddle": paddle.availability(local)["ready"],
+        }
 
     def folder_for(key):
         if len(key) != 64 or any(c not in "0123456789abcdef" for c in key):

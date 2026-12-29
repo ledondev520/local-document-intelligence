@@ -100,7 +100,7 @@ def test_paddle_only_is_not_classified_twice():
 
     chat = Mock()
     chat.classify.return_value = {"fields": {}}
-    result = SimpleNamespace(sources=[SimpleNamespace(engine="paddle")], docling={})
+    result = SimpleNamespace(sources=[SimpleNamespace(engine="paddle", page=1)], docling={})
     classify_compared(chat, result, {})
     assert chat.classify.call_count == 1
 

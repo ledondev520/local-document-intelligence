@@ -188,3 +188,36 @@ body:has(#run){padding-top:0}
 .review-decision-bar p{margin:0 0 10px}
 .review-decision-bar .actions{margin:0}
 #source-list .source-group-heading{padding:12px 0;margin:0;color:var(--muted);font-family:var(--mono);font-size:10px!important;letter-spacing:.08em;text-transform:uppercase}
+
+/* Ein Seitenrahmen für sämtliche Arbeitsbereiche. Außenstreifen entsprechen
+   der Navigationshöhe; Inhalte besitzen keine zusätzlichen Maximalbreiten. */
+:root{--page-rail:44px;--page-pad:24px}
+html{scrollbar-gutter:stable}
+body:has(>.app-header){position:relative;width:calc(100% - 2*var(--page-rail));max-width:none!important;padding:0!important;margin:0 auto!important;min-height:100vh;border-inline:1px solid var(--line)!important}
+body:has(>.app-header)>.work-page{width:100%;max-width:none;margin:0;padding:0;border:0;min-height:calc(100vh - 102px)}
+body:has(>.app-header)>.workspace{width:100%;margin:0;min-height:calc(100vh - 158px)}
+body:has(>.app-header) .workspace>main{border-right:0}
+body:has(>.app-header)>header.app-header{margin:0!important}
+body:has(>.app-header) .work-heading{padding:32px var(--page-pad)}
+body:has(>.app-header) .work-block,body:has(>.app-header) .entry-editor{padding:24px var(--page-pad)}
+body:has(>.app-header) :is(#retrieval-status,#message:not(:empty),#locked:not([hidden])){padding-inline:var(--page-pad)}
+body:has(#model-lab)>#notice:empty{display:none}
+body:has(#model-lab) main>section+section{padding:24px var(--page-pad);margin:0}
+body:has(#model-lab) .cards{border-top:0}
+body:has(#run)>.badge{padding:32px var(--page-pad) 0;margin:0 0 12px}
+body:has(#run)>h1,body:has(#run)>p{padding-inline:var(--page-pad)}
+body:has(#run)>p{max-width:none}
+body:has(#run)>h1+p{padding-bottom:24px;margin-bottom:0}
+body:has(#run)>.controls{margin:0 0 16px;padding:24px var(--page-pad)}
+body:has(#run)>#status{margin-bottom:0}
+body:has(>.app-header) .work-heading::after,
+.document-heading::before,.document-heading::after,#paperless-status::before,#paperless-status::after,
+.cards::before,.cards::after,.cards article+article::before,.lab-controls::before,.lab-controls::after,
+body:has(#run)>.controls::before,body:has(#run)>.controls::after,
+body:has(#model-lab) main>section+section::before,body:has(#model-lab) main>section+section::after{content:none}
+/* Ein geometrisches Overlay zeichnet jeden Knoten genau einmal, außerhalb
+   der Zellen und ohne Einfluss auf Klicks oder die Dokumentbreite. */
+#layout-junctions{position:fixed;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:6;color:var(--cross)}
+#layout-junctions path{fill:none;stroke:currentColor;stroke-width:1;vector-effect:non-scaling-stroke}
+@media(max-width:960px){:root{--page-rail:20px;--page-pad:20px}}
+@media(max-width:650px){:root{--page-rail:10px;--page-pad:16px}header.app-header>.app-title-row{padding-inline:12px;gap:8px}.app-header .page-actions{padding-inline:12px}body:has(>.app-header) .work-heading{padding-block:24px}}

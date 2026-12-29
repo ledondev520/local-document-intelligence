@@ -80,6 +80,11 @@ def test_numeric_stage_is_independent_of_type_and_restores_evidence(env, doc_typ
 
     def handler(request):
         payload = json.loads(json.loads(request.content)["messages"][1]["content"])
+        payload["DATA"] = [
+            {"engine": block["engine"], "page": block["page"], "id": line[0], "text": line[1]}
+            for block in payload["DATA"]
+            for line in block["lines"]
+        ]
         stages.append(payload["stage"])
         ref = payload["DATA"][0]["id"]
         assert len(ref) < len(source_id)
@@ -127,3 +132,97 @@ def test_explicit_euro_symbol_supplies_currency_but_dollar_remains_ambiguous():
         assert fields["currency"] == expected
         if expected:
             assert fields["evidence"]["currency"] == ["s"]
+
+
+def test_expenses_are_extracted_with_their_own_evidence():
+    claims = [
+        {"field": k, "value": v, "source_ids": [k]}
+        for k, v in [
+            ("amount", "119 EUR"),
+            ("net", "90 EUR"),
+            ("tax", "19 EUR"),
+            ("additional_expenses", "10 EUR"),
+        ]
+    ]
+    fields, issues, conflicts = merge_claims(
+        [(ClaimDraft(claims=claims), {c["field"] for c in claims}, NUMERIC)],
+        Taxonomy(Path("config/taxonomy")),
+    )
+    assert fields["additional_expenses"] == "10"
+    assert fields["evidence"]["additional_expenses"] == ["additional_expenses"]
+    assert not issues and not conflicts
+
+
+@pytest.mark.parametrize("budget", [20000, 65536])
+def test_joint_model_context_preserves_conflicting_evidence(env, budget):
+    cfg, _ = env
+    cfg.context_tokens = budget
+    sources = [
+        Source(
+            id=engine,
+            document_id="d",
+            sha256="a" * 64,
+            generation=1,
+            page=1,
+            element="text",
+            engine=engine,
+            text=text,
+        )
+        for engine, text in [
+            ("apple", "Gesamtbetrag 119 EUR"),
+            ("paddle", "Gesamtbetrag 129 EUR"),
+            ("docling-check", "Netto 100 EUR"),
+        ]
+    ]
+    seen = []
+
+    def handler(request):
+        data = json.loads(json.loads(request.content)["messages"][1]["content"])
+        data["DATA"] = [
+            {"engine": block["engine"], "page": block["page"], "id": line[0], "text": line[1]}
+            for block in data["DATA"]
+            for line in block["lines"]
+        ]
+        seen.append(data)
+        assert {item["engine"] for item in data["DATA"]} == {"apple", "paddle", "docling-check"}
+        claims = (
+            [{"field": "title", "value": "Rechnung", "source_ids": ["apple"]}]
+            if data["stage"] == "general"
+            else [
+                {"field": "amount", "value": "119", "source_ids": ["apple"]},
+                {"field": "amount", "value": "129", "source_ids": ["paddle"]},
+                {"field": "currency", "value": "EUR", "source_ids": ["apple", "paddle"]},
+                {"field": "net", "value": "100", "source_ids": ["docling-check"]},
+            ]
+        )
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": json.dumps({"claims": claims})}}]}
+        )
+
+    proposal = Chat(cfg, httpx.Client(transport=httpx.MockTransport(handler))).classify(
+        sources, Taxonomy(cfg.taxonomy)
+    )
+    assert [v["stage"] for v in seen] == (
+        ["document"] if budget == 65536 else ["general", "numeric"]
+    )
+    assert proposal["conflicts"] == ["amount"]
+    assert proposal["fields"]["evidence"]["amount"] == ["apple"]
+    assert proposal["fields"]["evidence"]["net"] == ["docling-check"]
+
+
+def test_absent_values_are_not_evidence(env):
+    cfg, _ = env
+    draft = ClaimDraft.model_validate(
+        {
+            "claims": [
+                {"field": "notice_period", "value": "Nicht angegeben", "source_ids": ["s"]},
+                {"field": "project", "value": "Nicht zutreffend", "source_ids": ["s"]},
+                {"field": "amount", "value": "0.00 EUR", "source_ids": ["s"]},
+            ]
+        }
+    )
+    fields, issues, _ = merge_claims(
+        [(draft, {"s"}, {"notice_period", "project", "amount", "currency"})], Taxonomy(cfg.taxonomy)
+    )
+    assert fields["evidence"] == {"amount": ["s"], "currency": ["s"]}
+    assert not issues

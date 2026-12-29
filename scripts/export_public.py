@@ -41,6 +41,8 @@ PRIVATE_DOCS = {
     "docs/versionsstand-2026-10-22.md",
     "docs/veroeffentlichungspruefung-2026-10-23.md",
     "docs/ocr-update-vergleich.md",
+    "docs/paperless-update-pruefung-2026-12-02.md",
+    "docs/gemeinsame-ocr-auswertung.md",
 }
 PATTERNS = {
     "persönlicher Rechnerpfad": re.compile(r"/Users/(?!SHARED\b|USERNAME\b)[A-Za-z][\w.-]*/"),

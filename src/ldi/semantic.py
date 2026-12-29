@@ -14,6 +14,8 @@ from urllib.parse import urlsplit
 import httpx
 from filelock import FileLock
 
+from ldi.tls import remote_tls
+
 
 def normalize(vector):
     if not isinstance(vector, list) or not vector or len(vector) > 8192:
@@ -75,7 +77,10 @@ class Embedder:
                 vectors = pooled.tolist()
         else:
             with httpx.Client(
-                timeout=self.cfg.http_timeout, trust_env=False, follow_redirects=False
+                timeout=self.cfg.http_timeout,
+                verify=remote_tls(self.cfg),
+                trust_env=False,
+                follow_redirects=False,
             ) as client:
                 response = client.post(
                     self.cfg.embedding_base + "/embeddings",

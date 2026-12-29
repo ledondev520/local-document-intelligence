@@ -26,7 +26,7 @@ services:
       retries: 10
     restart: unless-stopped
   paperless:
-    image: ghcr.io/paperless-ngx/paperless-ngx:3.3.0
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.5.1
     depends_on:
       db: {condition: service_healthy}
       redis: {condition: service_healthy}
@@ -53,6 +53,7 @@ services:
       - ./paperless-theme/base.html:/usr/src/paperless/src/documents/templates/paperless-ngx/base.html:ro
       - ./paperless-theme/index.html:/usr/src/paperless/src/documents/templates/index.html:ro
       - ./paperless-theme/ldi-theme.css:/usr/src/paperless/static/ldi-theme.css:ro
+      - ./paperless-theme/ldi-favicon.svg:/usr/src/paperless/static/ldi-favicon.svg:ro
       - ./paperless-theme/admin-base-site.html:/usr/src/paperless/src/documents/templates/admin/base_site.html:ro
       - ./paperless-theme/ldi-admin.css:/usr/src/paperless/static/ldi-admin.css:ro
     healthcheck:

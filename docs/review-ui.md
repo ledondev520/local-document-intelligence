@@ -251,3 +251,30 @@ Der Belegdialog gruppiert bereits zugeordnete Belege oben und weitere Textstelle
 darunter. Beim Öffnen für ein Feld beginnt die Liste oben. Die Suche verändert
 keine bestehende Auswahl; neue Zuordnungen werden erst mit „Auswahl übernehmen“
 übernommen.
+
+Zusätzliche Auslagen außerhalb des gedruckten Nettobetrags und Steuerbetrags
+können im Feld „Zusätzliche Auslagen“ samt Beleg erfasst werden. Die Summenprüfung
+lautet Gesamtbetrag = Netto + Steuer + zusätzliche Auslagen (Toleranz 0,01).
+Bereits im Netto enthaltene Kosten dürfen dort nicht erneut eingetragen werden.
+Das Feld ist optional, wird von der lokalen Felderkennung berücksichtigt und
+nach Freigabe als „LDI · Zusätzliche Auslagen“ nach Paperless übertragen.
+
+
+### Gemeinsame OCR-Auswertung (05.12.2026)
+
+„OCR gemeinsam auswerten“ beauftragt nur die lokale Felderkennung mit den bereits
+vorhandenen Quellen der aktuellen Verarbeitung. Es wird keine neue OCR gestartet.
+Apple-, Paddle- und vorhandene Docling-Texte werden zusammen ausgewertet.
+Eine neue Docling-Nachprüfung berücksichtigt ebenfalls die vorhandenen Hauptquellen.
+
+Die Statuszeile meldet laufende Verarbeitung und bietet nach Abschluss
+„Ergebnisse laden“ an. Vorhandene Entwürfe und manuelle Werte bleiben erhalten.
+„Fehlende Angaben und Belege ergänzen“ füllt leere Felder und ergänzt fehlende
+Belege bei übereinstimmenden Werten. Bereits zugeordnete Belege und abweichende
+Werte werden nicht überschrieben; Konflikte und ungültige Vorschläge werden
+übersprungen. Ergänzungen erst prüfen, dann zwischenspeichern oder freigeben.
+Einzelne abweichende Vorschläge können weiterhin gezielt übernommen werden.
+
+Automatisch zugeordnete Belege ersparen die erneute Auswahl, ersetzen jedoch
+nicht die Prüfung des Inhalts. Ein abgeschlossener Auftrag bedeutet nicht,
+dass alle Felder richtig oder vollständig erkannt wurden.

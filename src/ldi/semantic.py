@@ -12,6 +12,7 @@ from functools import lru_cache
 from threading import Lock
 
 import httpx
+import numpy as np
 
 from ldi.tls import remote_tls
 
@@ -120,7 +121,7 @@ class SemanticRetriever:
         self.embedder = embedder or Embedder(cfg)
         self.root = cfg.data_root / "semantic"
         self.root.mkdir(parents=True, exist_ok=True, mode=0o700)
-        self.path = self.root / "vectors.sqlite3"
+        self.path = self.root / "vectors-f32-v1.sqlite3"
 
     def _chunks(self, sources):
         chunks = []
@@ -146,7 +147,7 @@ class SemanticRetriever:
         db = sqlite3.connect(self.path, timeout=10)
         self.path.chmod(0o600)
         db.execute(
-            "CREATE TABLE IF NOT EXISTS vectors (key TEXT PRIMARY KEY, vector TEXT NOT NULL)"
+            "CREATE TABLE IF NOT EXISTS vectors (key TEXT PRIMARY KEY, vector BLOB NOT NULL)"
         )
         return db
 
@@ -157,7 +158,7 @@ class SemanticRetriever:
             for key, _, _ in chunks:
                 row = db.execute(f"SELECT {column} FROM vectors WHERE key=?", (key,)).fetchone()
                 if row:
-                    vectors[key] = None if keys_only else normalize(json.loads(row[0]))
+                    vectors[key] = None if keys_only else np.frombuffer(row[0], dtype="<f4")
         return vectors
 
     def _batch(self, batch, allowed):
@@ -170,7 +171,7 @@ class SemanticRetriever:
         with closing(self._connect()) as db, db:
             db.executemany(
                 "INSERT OR REPLACE INTO vectors VALUES (?,?)",
-                [(key, json.dumps(value)) for key, value in new.items()],
+                [(key, np.asarray(value, dtype="<f4").tobytes()) for key, value in new.items()],
             )
         return new
 
@@ -204,13 +205,20 @@ class SemanticRetriever:
             "wie was wann wo wer welche welcher ist sind der die das ein eine und von im in mit für".split()
         )
         scores = []
-        for index, (key, passage, source) in enumerate(chunks):
-            v = vectors[key]
-            if len(v) != len(q):
+        # Begrenzte Arbeitsmatrix, auch bei sehr vielen hochdimensionalen Abschnitten.
+        query_vector = np.asarray(q, dtype=np.float64)
+        for start in range(0, len(chunks), 512):
+            block = chunks[start : start + 512]
+            rows = [vectors[key] for key, _, _ in block]
+            if any(len(row) != len(q) for row in rows):
                 raise ValueError("Embedding-Dimension geändert; Modellkonfiguration prüfen")
-            cosine = sum(a * b for a, b in zip(q, v, strict=True))
-            lexical = sum(word in passage.casefold() for word in words)
-            scores.append((index, cosine, lexical))
+            matrix = np.asarray(rows, dtype=np.float32)
+            cosines = np.einsum("ij,j->i", matrix, query_vector)
+            if not np.isfinite(cosines).all() or not matrix.any(axis=1).all():
+                raise ValueError("Ungültiger Embedding-Vektor")
+            for index, (_, passage, _) in enumerate(block, start):
+                lexical = sum(word in passage.casefold() for word in words)
+                scores.append((index, float(cosines[index - start]), lexical))
         semantic_order = sorted(scores, key=lambda x: x[1], reverse=True)
         lexical_order = sorted((x for x in scores if x[2]), key=lambda x: x[2], reverse=True)
         ranks: dict[int, float] = {}

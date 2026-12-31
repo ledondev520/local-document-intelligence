@@ -15,6 +15,7 @@ from sqlalchemy import select, text
 from ldi.adapters.chat import Chat
 from ldi.db import Audit, Control, Job
 from ldi.jobs import NeedsReview
+from ldi.semantic import EmbeddingUnavailable
 from ldi.service import Conflict, Forbidden, Service
 
 
@@ -115,6 +116,10 @@ def create_app(cfg, sessions, chat=None):
     @app.exception_handler(NeedsReview)
     async def review_handler(request, exc):
         return JSONResponse({"error": "needs_review"}, status_code=422)
+
+    @app.exception_handler(EmbeddingUnavailable)
+    async def embedding_handler(request, exc):
+        return JSONResponse({"error": "embedding_unavailable", "detail": str(exc)}, status_code=503)
 
     @app.exception_handler(Exception)
     async def safe_handler(request, exc):

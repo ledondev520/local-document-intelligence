@@ -9,12 +9,15 @@ import re
 import sqlite3
 from functools import lru_cache
 from threading import Lock
-from urllib.parse import urlsplit
 
 import httpx
 from filelock import FileLock
 
 from ldi.tls import remote_tls
+
+
+class EmbeddingUnavailable(RuntimeError):
+    pass
 
 
 def normalize(vector):
@@ -51,11 +54,9 @@ class Embedder:
             self.identity = (
                 "e5-mean-v1:" + hashlib.sha256(json.dumps([str(root), files]).encode()).hexdigest()
             )
-        elif cfg.embedding_base and urlsplit(cfg.embedding_base).hostname in {
-            "localhost",
-            "127.0.0.1",
-            "::1",
-        }:
+        elif cfg.embedding_base and cfg.embedding_model:
+            cfg = self.cfg = cfg.model_copy()
+            cfg.validate_endpoints()
             self.identity = cfg.embedding_base + ":" + cfg.embedding_model
         else:
             raise ValueError("Lokales Embedding-Modell fehlt")
@@ -76,24 +77,28 @@ class Embedder:
                 pooled = (hidden * mask).sum(1) / mask.sum(1)
                 vectors = pooled.tolist()
         else:
-            with httpx.Client(
-                timeout=self.cfg.http_timeout,
-                verify=remote_tls(self.cfg),
-                trust_env=False,
-                follow_redirects=False,
-            ) as client:
-                response = client.post(
-                    self.cfg.embedding_base + "/embeddings",
-                    json={"model": self.cfg.embedding_model, "input": inputs},
-                    headers={
-                        "Authorization": "Bearer " + self.cfg.embedding_token.get_secret_value()
-                    },
-                )
-                response.raise_for_status()
-                data = response.json()["data"]
-                if sorted(item["index"] for item in data) != list(range(len(inputs))):
-                    raise ValueError("Unvollständige Embedding-Antwort")
-                vectors = [item["embedding"] for item in sorted(data, key=lambda x: x["index"])]
+            token = self.cfg.embedding_token.get_secret_value().strip()
+            try:
+                with httpx.Client(
+                    timeout=self.cfg.http_timeout,
+                    verify=remote_tls(self.cfg),
+                    trust_env=False,
+                    follow_redirects=False,
+                ) as client:
+                    response = client.post(
+                        self.cfg.embedding_base + "/embeddings",
+                        json={"model": self.cfg.embedding_model, "input": inputs},
+                        headers={"Authorization": "Bearer " + token} if token else {},
+                    )
+                    response.raise_for_status()
+            except httpx.HTTPError as error:
+                raise EmbeddingUnavailable(
+                    "Embedding-Server nicht erreichbar oder Anfrage abgelehnt. Verbindung und Zugang prüfen."
+                ) from error
+            data = response.json()["data"]
+            if sorted(item["index"] for item in data) != list(range(len(inputs))):
+                raise ValueError("Unvollständige Embedding-Antwort")
+            vectors = [item["embedding"] for item in sorted(data, key=lambda x: x["index"])]
         if len(vectors) != len(texts):
             raise ValueError("Unvollständige Embedding-Antwort")
         return [normalize(v) for v in vectors]

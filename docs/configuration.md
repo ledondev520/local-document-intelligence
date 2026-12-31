@@ -20,7 +20,7 @@ daher Variablen ausdrücklich setzen. Beispiele unter `config/` sind keine aktiv
 | paperless_enabled | false bis isolierte API-Abnahme erfolgt |
 | paperless_token | separater API-Token mit benötigten Dokumentrechten |
 | paperless_custom_field | optional: bereits eingerichtete Textfeld-ID |
-| embedding_base/model/token | separat; leer; Vektorretrieval noch nicht aktiviert |
+| embedding_base/model/token | Basis und Modell gemeinsam setzen. Token optional. Im Netz HTTPS und Ursprung in remote_allowlist eintragen. |
 | qdrant_base/token | separat; optionales Infrastrukturprofil |
 | principals | `actor`, eindeutiger Token (mindestens 32 Zeichen), Rolle, erlaubte Domänen |
 | intake_domain | `unclassified`; Modell darf Berechtigungsdomäne nicht ändern |

@@ -61,8 +61,15 @@ class Embedder:
         else:
             raise ValueError("Lokales Embedding-Modell fehlt")
 
+        self.query_prefix = cfg.embedding_query_prefix
+        self.passage_prefix = cfg.embedding_passage_prefix
+        # Bestehende E5-Vektoren behalten ihre bisherige Identität.
+        if (self.query_prefix, self.passage_prefix) != ("query: ", "passage: "):
+            key = json.dumps([self.identity, self.query_prefix, self.passage_prefix])
+            self.identity = "prefix-v1:" + hashlib.sha256(key.encode()).hexdigest()
+
     def encode(self, texts, query=False):
-        prefix = "query: " if query else "passage: "
+        prefix = self.query_prefix if query else self.passage_prefix
         inputs = [prefix + text for text in texts]
         if self.cfg.embedding_artifacts:
             import torch

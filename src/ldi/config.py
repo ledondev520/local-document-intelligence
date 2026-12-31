@@ -32,6 +32,8 @@ class Settings(BaseModel):
     chat_model: str = "ggml-org/gemma-4-12B-it-GGUF:Q8_0"
     chat_token: SecretStr = SecretStr("")
     chat_format: str = "json_schema"
+    embedding_query_prefix: str = "query: "
+    embedding_passage_prefix: str = "passage: "
     embedding_artifacts: Path | None = None
     embedding_base: str | None = None
     embedding_model: str | None = None

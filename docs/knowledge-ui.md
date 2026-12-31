@@ -173,3 +173,23 @@ verschmolzen werden. Die Quellen-ID bleibt die einzige zulässige Zitatkennung.
 
 Regressionstest mit synthetischem Versorgungswerk-Schreiben und fremdem Stromvertrag:
 korrekte Eingrenzung, Dokumentkonflikt und Berechtigungsentzug geprüft.
+
+## Präfixe für das Embedding-Modell
+
+Ohne zusätzliche Einstellungen verwendet LDI weiterhin `query: ` für Fragen
+und `passage: ` für Dokumentabschnitte. Das gilt auch für den lokalen Modellordner.
+Für Qwen3-Embedding kann die private Server-YAML beispielsweise so ergänzt werden:
+
+```yaml
+embedding_query_prefix: "Instruct: Finde Abschnitte aus Dokumenten, die die Frage beantworten\nQuery: "
+embedding_passage_prefix: ""
+```
+
+Doppelte Anführungszeichen wandeln `\n` in einen Zeilenumbruch um. Das Leerzeichen
+hinter `Query:` bleibt erhalten. Ein leerer String schaltet den jeweiligen
+Präfix aus. Nach Änderung LDI neu starten. Abweichende Präfixpaare nutzen
+getrennte Vektoren, der erste Suchlauf kann daher länger dauern. Vorhandene
+E5-Vektoren bleiben mit den Vorgaben nutzbar.
+
+Vor dem Wechsel auf eine ältere Version beide Schlüssel aus der YAML entfernen.
+Ältere Versionen lehnen unbekannte Einstellungen beim Start ab.

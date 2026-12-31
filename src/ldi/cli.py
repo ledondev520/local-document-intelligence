@@ -219,6 +219,15 @@ def ocr_ui(port: int = 8091):
 
 
 @app.command()
+def embed():
+    """Semantischen Index für freigegebene Dokumente ergänzen."""
+    from ldi.precompute import backfill
+
+    cfg, _, sessions = connect()
+    backfill(cfg, sessions, output)
+
+
+@app.command()
 def worker(once: bool = False):
     from ldi.pipeline import Worker
 
@@ -414,6 +423,7 @@ def main():
         from ldi.runtime_guard import runtime_guard
 
         if len(sys.argv) > 1 and sys.argv[1] in {
+            "embed",
             "worker",
             "scan",
             "api",

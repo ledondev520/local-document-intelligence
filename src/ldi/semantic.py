@@ -7,11 +7,11 @@ import json
 import math
 import re
 import sqlite3
+from contextlib import closing
 from functools import lru_cache
 from threading import Lock
 
 import httpx
-from filelock import FileLock
 
 from ldi.tls import remote_tls
 
@@ -122,10 +122,7 @@ class SemanticRetriever:
         self.root.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.path = self.root / "vectors.sqlite3"
 
-    def rank(self, query, sources, limit=8):
-        if not sources:
-            return []
-        # Only already-authorized, current, approved sources enter this method.
+    def _chunks(self, sources):
         chunks = []
         for source in sources:
             text = source["text"]
@@ -143,30 +140,65 @@ class SemanticRetriever:
             raise ValueError(
                 "Semantischer Suchbereich zu groß; bitte Dokument oder Zeitraum eingrenzen"
             )
-        with FileLock(str(self.path) + ".lock", timeout=120):
-            with sqlite3.connect(self.path) as db:
-                self.path.chmod(0o600)
-                db.execute(
-                    "CREATE TABLE IF NOT EXISTS vectors (key TEXT PRIMARY KEY, vector TEXT NOT NULL)"
-                )
-                vectors = {}
-                missing = []
-                for key, text, _ in chunks:
-                    row = db.execute("SELECT vector FROM vectors WHERE key=?", (key,)).fetchone()
-                    if row:
-                        vectors[key] = normalize(json.loads(row[0]))
-                    else:
-                        missing.append((key, text))
-                for start in range(0, len(missing), 16):
-                    batch = missing[start : start + 16]
-                    for (key, _), vector in zip(
-                        batch, self.embedder.encode([t for _, t in batch]), strict=True
-                    ):
-                        vectors[key] = vector
-                        db.execute(
-                            "INSERT OR REPLACE INTO vectors VALUES (?,?)", (key, json.dumps(vector))
-                        )
-                    db.commit()
+        return chunks
+
+    def _connect(self):
+        db = sqlite3.connect(self.path, timeout=10)
+        self.path.chmod(0o600)
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS vectors (key TEXT PRIMARY KEY, vector TEXT NOT NULL)"
+        )
+        return db
+
+    def _read(self, chunks, keys_only=False):
+        vectors = {}
+        column = "1" if keys_only else "vector"
+        with closing(self._connect()) as db:
+            for key, _, _ in chunks:
+                row = db.execute(f"SELECT {column} FROM vectors WHERE key=?", (key,)).fetchone()
+                if row:
+                    vectors[key] = None if keys_only else normalize(json.loads(row[0]))
+        return vectors
+
+    def _batch(self, batch, allowed):
+        if not allowed():
+            return {}
+        values = self.embedder.encode([text for _, text in batch])
+        new = dict(zip((key for key, _ in batch), values, strict=True))
+        if not allowed():
+            return {}
+        with closing(self._connect()) as db, db:
+            db.executemany(
+                "INSERT OR REPLACE INTO vectors VALUES (?,?)",
+                [(key, json.dumps(value)) for key, value in new.items()],
+            )
+        return new
+
+    def precompute(self, sources, allowed, progress, once=False):
+        chunks = self._chunks(sources)
+        cached = self._read(chunks, keys_only=True)
+        missing = list({k: t for k, t, _ in chunks if k not in cached}.items())
+        for start in range(0, len(missing), 16):
+            new = self._batch(missing[start : start + 16], allowed)
+            if not new:
+                return False
+            progress(len(new))
+            if once:
+                return len(missing) <= 16
+        return True
+
+    def rank(self, query, sources, limit=8):
+        if not sources:
+            return []
+        chunks = self._chunks(sources)
+        vectors = self._read(chunks)
+        missing = list({k: t for k, t, _ in chunks if k not in vectors}.items())
+        if len(missing) > 16:
+            raise EmbeddingUnavailable(
+                "Semantischer Index noch unvollständig. Bitte Worker abwarten oder ldi embed ausführen und erneut fragen."
+            )
+        if missing:
+            vectors.update(self._batch(missing, lambda: True))
         q = self.embedder.encode([query], query=True)[0]
         words = set(re.findall(r"\w+", query.casefold())) - set(
             "wie was wann wo wer welche welcher ist sind der die das ein eine und von im in mit für".split()

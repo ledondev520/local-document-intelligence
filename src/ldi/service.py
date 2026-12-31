@@ -386,6 +386,10 @@ class Service:
                 raise Conflict()
             if draft:
                 s.delete(draft)
+            if action != "reject":
+                from ldi.precompute import enqueue
+
+                enqueue(s, d, self.cfg)
             if action != "reject" and s.get(Link, (d.id, self.cfg.paperless_base)):
                 s.add(Job(document_id=d.id, generation=d.generation, stage=f"sync:{revision + 1}"))
             s.add(

@@ -222,3 +222,80 @@ def test_named_correspondent_limits_context_and_denies_fallback(
     with sessions.begin() as session:
         session.get(Document, processed).domain = "forbidden"
     assert service.ask(principal, question)["insufficient"]
+
+
+def test_checkpoint_and_concurrent_query(env):
+    from ldi.semantic import EmbeddingUnavailable
+
+    cfg, _ = env
+    model = FakeEmbedding()
+    search = SemanticRetriever(cfg, model)
+    sources = [source(str(i), "synthetic") for i in range(35)]
+
+    def interrupt(n):
+        assert n == 16
+        raise InterruptedError
+
+    with pytest.raises(InterruptedError):
+        search.precompute(sources, lambda: True, interrupt)
+    original = model.encode
+
+    def concurrent(texts, query=False):
+        if not query and model.passages == 16:
+            with pytest.raises(EmbeddingUnavailable, match="ldi embed"):
+                search.rank("question", sources)
+            assert search.rank("question", sources[:1])
+        return original(texts, query)
+
+    model.encode = concurrent
+    search.precompute(sources, lambda: True, lambda n: None)
+    assert search.rank("question", sources)
+    assert model.passages == 35
+
+
+@pytest.mark.parametrize("change", ["domain", "generation", "review_status", "model", None])
+def test_embedding_worker(env, processed, principal, monkeypatch, change):
+    from ldi.db import Job
+    from ldi.pipeline import Worker
+    from ldi.precompute import backfill, enqueue
+
+    cfg, sessions = env
+    cfg.principals = [principal]
+    cfg.embedding_base = "synthetic"
+    model = FakeEmbedding()
+    monkeypatch.setattr("ldi.semantic.Embedder", lambda cfg: model)
+    Service(cfg, sessions, None).review(processed, principal, 0, "accept", "synthetic")
+    assert model.passages == 0
+    with sessions.begin() as s:
+        enqueue(s, s.get(Document, processed), cfg)
+        job = s.scalars(select(Job).where(Job.stage.like("embed:%"))).one()
+    original = model.encode
+
+    def encode(texts, query=False):
+        if change == "model":
+            model.identity = "changed"
+        elif change:
+            with sessions.begin() as s:
+                setattr(
+                    s.get(Document, processed),
+                    change,
+                    {"domain": "other", "generation": 2, "review_status": "rejected"}[change],
+                )
+        return original(texts, query)
+
+    model.encode = encode
+    worker = Worker(cfg, sessions)
+    assert worker.once()
+    assert model.passages > 0
+    search = SemanticRetriever(cfg, model)
+    from contextlib import closing
+
+    with closing(search._connect()) as db:
+        count = db.execute("select count(*) from vectors").fetchone()[0]
+    assert count == (0 if change else model.passages)
+    if not change:
+        with sessions() as s:
+            assert s.get(Job, job.id).state == "succeeded"
+        output = []
+        backfill(cfg, sessions, output.append)
+        assert output[-1] == dict(total=1, checked=1, skipped=0, created=0)

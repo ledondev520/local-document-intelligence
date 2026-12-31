@@ -213,3 +213,15 @@ konfigurierten Konten. Er meldet nur Zähler für Dokumente und neue Abschnitte.
 Nach Abbruch denselben Befehl erneut ausführen. Fertige Stapel bleiben erhalten.
 Bei mehr als 16 fehlenden Abschnitten im Suchbereich meldet die Suche den
 unvollständigen Index. Dann den Worker abwarten oder den Bestand vorbereiten.
+
+### Wechsel auf den Binärcache
+
+Nach dem Update einmal `ldi embed` ausführen. Die Suche verwendet die neue Datei
+`semantic/vectors-f32-v1.sqlite3`. Die bisherige `semantic/vectors.sqlite3` bleibt
+für eine Rückkehr zur alten Version unverändert. Bis zur manuellen Bereinigung
+Platz für beide Dateien einplanen. OCR und Freigabe müssen nicht wiederholt werden.
+
+NumPy übernimmt die blockweise Matrixoperation. Die normierten Vektoren werden
+als Float32 gespeichert, die Skalarprodukte mit Float64 summiert. Extrem nahe
+Treffer können durch Rundung ihre Reihenfolge tauschen. Der synthetische Vergleich
+läuft mit `python scripts/benchmark_vectors.py` in der aktivierten Projektumgebung.

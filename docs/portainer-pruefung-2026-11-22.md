@@ -32,9 +32,9 @@ verarbeitet und keine Modellgewichte heruntergeladen.
 ## Noch offen
 
 Dies ist ein echter Compose-/Container-Test, keine Bedienprüfung der Portainer-UI
-im Büro und keine Abnahme der dortigen HAProxy-/Traefik-Kette. Linux/AMD64 und
+auf dem Zielhost und keine Abnahme der jeweiligen HAProxy-/Traefik-Kette. Linux/AMD64 und
 der Zugang zu Mac-OCR, Modellserver und Paperless sind am Zielstandort zu prüfen.
 
-Ein öffentliches Registry-Image wurde nicht veröffentlicht. Für das Büro muss
+Ein öffentliches Registry-Image wurde nicht veröffentlicht. Für den Zielhost muss
 zunächst ein zur Hostarchitektur passendes Image bereitgestellt werden.
 Das Quellpaket allein wird durch Einfügen der Stackdatei nicht zum Image.

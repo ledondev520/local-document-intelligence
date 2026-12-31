@@ -60,7 +60,7 @@ Paddle-Gegenprüfung und getrennte KI-Feldanalysen. `paddle_backend: mlx` gilt
 für die vorhandene Mac-MLX-Umgebung; `cpu` nutzt eine separat installierte
 Paddle-Laufzeit. Der portable Standard bleibt `extraction_mode: docling`.
 Keine automatischen Downloads. Die private lokale Konfiguration kann davon
-abweichen. Details zu Review, Nachprüfung und Büro-Voraussetzungen:
+abweichen. Details zu Review, Nachprüfung und Systemvoraussetzungen:
 [Produktive OCR-Gegenprüfung](ocr-produktiv.md).
 
 `paddle_model_version: "1.5"` ist der kompatible Standard; `"1.6"` wählt

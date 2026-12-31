@@ -15,10 +15,10 @@ from ldi.service import Forbidden, Service
 
 def test_registry_aliases_and_fingerprint(tmp_path):
     (tmp_path / "organisations.yaml").write_text(
-        "EXAMPLE:\n  labels: {de: Beispiel GmbH, en: Example Ltd}\n  aliases: [Beispielbüro]\n"
+        "EXAMPLE:\n  labels: {de: Beispiel GmbH, en: Example Ltd}\n  aliases: [Beispielbetrieb]\n"
     )
     taxonomy = Taxonomy(tmp_path)
-    assert taxonomy.resolve("organisations", "  BEISPIELBÜRO ") == "EXAMPLE"
+    assert taxonomy.resolve("organisations", "  BEISPIELBETRIEB ") == "EXAMPLE"
     assert taxonomy.resolve("organisations", "New firm") is None
     old = taxonomy.fingerprint()
     (tmp_path / "subjects.yaml").write_text("ACCOUNTING: {label: Buchhaltung}\n")

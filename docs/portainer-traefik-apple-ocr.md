@@ -1,4 +1,4 @@
-# Büro-Betrieb: HAProxy, Traefik, Anmeldung und Apple OCR
+# Serverbetrieb: HAProxy, Traefik, Anmeldung und Apple OCR
 
 ## Zugriffsweg
 
@@ -20,13 +20,13 @@ Portainer veröffentlicht oder baut dieses lokale Image nicht automatisch.
 
 ```sh
 .venv/bin/python scripts/init_portable.py \
-  --destination "$HOME/ldi-office" \
+  --destination "$HOME/ldi-portable" \
   --chat-base https://models.example.test/v1 \
   --chat-model EXACT_EXISTING_MODEL_ID \
   --public-origin https://ldi.example.test \
   --apple-ocr-url https://ocr.example.test:8094
 
-docker build -f infra/portable/Dockerfile -t ldi-office:local .
+docker build -f infra/portable/Dockerfile -t ldi-portable:local .
 ```
 
 Die Beispielnamen ersetzen. `public_origin` in der privaten `server.yaml` muss
@@ -37,7 +37,7 @@ In Portainer diese Stackvariablen setzen:
 - `LDI_HOST`: öffentlicher DNS-Name ohne Schema/Pfad
 - `LDI_HOME`: absoluter privater Datenordner auf dem Docker-Host
 - `LDI_UID`, `LDI_GID`: Besitzer der privaten Ordner (kein Root nötig)
-- `LDI_IMAGE`: vorhandenes Image, z.B. `ldi-office:local`
+- `LDI_IMAGE`: vorhandenes Image, z.B. `ldi-portable:local`
 
 Danach den Inhalt von `infra/portable/portainer-stack.yml` als eigenen Stack
 verwenden. Nicht mit dem alten localhost-Compose-Stack gleichzeitig auf dieselben
@@ -83,7 +83,7 @@ Ein IP-Aufruf benötigt diese IP im Subject Alternative Name des Zertifikats.
 
 1. Quellcode und Repo-.venv auf dem Mac bereitstellen (`uv sync --locked --extra ocr`).
 2. Vorhandene Docling-Modelle nutzen. Kein Startvorgang lädt Modelle herunter.
-3. Die vom Büro-Initializer erzeugte private Datei `config/apple-ocr.token`
+3. Die vom Einrichtungsprogramm erzeugte private Datei `config/apple-ocr.token`
    geschützt auf den Mac übertragen, Dateimodus 600 beibehalten.
 4. Private Dienstkonfiguration erzeugen:
 
@@ -144,5 +144,5 @@ sichert diesen separaten Mac-Dienst nicht automatisch mit.
 Zuerst synthetische PDF: HTTPS-Anmeldung, alle Navigationen, Administration,
 Mac-Erreichbarkeit mit Zertifikatprüfung, OCR-Text und Quellenpositionen prüfen.
 Dann Mac-Dienst unterbrechen und prüfen, dass Status/Prüfbedarf statt stillem
-Tesseract-Fallback erscheint. Büro-LLM, Paperless-Rechte und Wiederherstellung
-separat abnehmen. Die Konfiguration in diesem Repo startet keine Büro-Dienste.
+Tesseract-Fallback erscheint. Modellserver, Paperless-Rechte und Wiederherstellung
+separat abnehmen. Die Konfiguration in diesem Repo startet keine externen Dienste.

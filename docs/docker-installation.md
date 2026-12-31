@@ -1,4 +1,4 @@
-# Portables Docker-Paket: Büro-Testinstallation
+# Testinstallation mit Docker
 
 Für den regulären Browserzugriff ohne SSH-Tunnel siehe
 [Portainer, HTTPS-Anmeldung und Apple OCR](portainer-traefik-apple-ocr.md).
@@ -20,7 +20,7 @@ die benötigte Kapazität hängt vom Dokumentbestand ab. Keine GPU erforderlich.
 
 OCR: Docling 2.150.1 mit Tesseract CLI (Deutsch/Englisch) und Tabellenmodell.
 Apple Vision funktioniert nur auf macOS, auch wenn der LLM auf einem Mac läuft.
-Die OCR-Qualität muss am Büro-Testbestand neu beurteilt werden. Bestehende
+Die OCR-Qualität muss an repräsentativen Testdokumenten neu beurteilt werden. Bestehende
 Mac-Konfigurationen behalten standardmäßig Apple Vision.
 
 ## 1. Private Verzeichnisse erzeugen
@@ -31,10 +31,10 @@ Im Quellcodeordner:
 uv venv --python python3.12 .venv
 uv sync --locked
 .venv/bin/python scripts/init_portable.py \
-  --destination "$HOME/ldi-office" \
+  --destination "$HOME/ldi-portable" \
   --chat-base https://models.example.test/v1 \
   --chat-model EXACT_EXISTING_MODEL_ID
-export LDI_HOME="$HOME/ldi-office"
+export LDI_HOME="$HOME/ldi-portable"
 export LDI_UID="$(id -u)"
 export LDI_GID="$(id -g)"
 ```
@@ -46,13 +46,13 @@ Datenordner nicht in Git übernehmen. Die drei Exportvariablen auch in späteren
 Terminals setzen; Compose benötigt sie für alle Betriebsbefehle.
 
 Der externe Modellserver muss unter einem HTTPS-Endpunkt mit gültigem Zertifikat
-liegen, z.B. hinter dem bestehenden Büro-Reverse-Proxy. LDI prüft TLS und verlangt
+liegen, z.B. hinter dem bestehenden Reverse-Proxy. LDI prüft TLS und verlangt
 den Ursprung in `remote_allowlist`. Kein Abschalten dieser Prüfung. Ein
 bestehender HTTP-llama.cpp-Server muss nicht umkonfiguriert werden: TLS kann davor
 terminiert werden. Bei interner CA das CA-Zertifikat zusätzlich readonly einbinden
 und `SSL_CERT_FILE` in Compose setzen. Falls nötig `chat_token` in der privaten
 Konfiguration ergänzen. Port, DNS, Zertifikat, Authentifizierung und genaue Modell-ID
-sind installationsabhängig und müssen im Büro geprüft werden.
+sind installationsabhängig und müssen in der Zielumgebung geprüft werden.
 
 ## 2. Vorhandene Modelle bereitstellen
 
@@ -91,7 +91,7 @@ Arbeitsplatz einen SSH-Tunnel öffnen:
 
 ```sh
 ssh -N -L 8091:127.0.0.1:8091 -L 8092:127.0.0.1:8092 \
-  -L 8093:127.0.0.1:8093 USER@OFFICE_VM
+  -L 8093:127.0.0.1:8093 USER@LDI_HOST
 ```
 
 Läuft auf diesem Arbeitsplatz bereits LDI auf denselben Ports, separate
@@ -147,7 +147,7 @@ Unit-Tests ersetzen diese Prüfung nicht.
 
 ## 6. Betrieb und Sicherung
 
-Der Containerstarter ersetzt im Büro den macOS-Doppelklick-Starter. Worker-Neustart
+Unter Docker startet LDI über den Container. Worker-Neustart
 in der Administration bleibt möglich. Die bisherige **Stack-Backup-Schaltfläche**
 setzt den Mac-/Host-Starter voraus und ist in diesem Container nicht verfügbar.
 Keine Docker-Hostrechte dafür an den Container vergeben.

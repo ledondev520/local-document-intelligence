@@ -11,7 +11,7 @@ from scripts.init_portable import initialize
 
 
 def test_private_portable_initialization(tmp_path):
-    destination = tmp_path / "office"
+    destination = tmp_path / "installation"
     initialize(destination, "https://models.example.test/v1", "existing-model")
     path = destination / "config/server.yaml"
     cfg = yaml.safe_load(path.read_text())
@@ -37,7 +37,7 @@ def test_private_portable_initialization(tmp_path):
     ],
 )
 def test_portable_rejects_unsafe_endpoint(tmp_path, url):
-    target = tmp_path / "office"
+    target = tmp_path / "installation"
     with pytest.raises(ValueError):
         initialize(target, url, "model")
     assert not target.exists()

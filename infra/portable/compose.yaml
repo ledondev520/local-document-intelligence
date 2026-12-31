@@ -4,7 +4,7 @@ services:
     build:
       context: ../..
       dockerfile: infra/portable/Dockerfile
-    image: ldi-office:local
+    image: ldi-portable:local
     init: true
     user: "${LDI_UID:-1000}:${LDI_GID:-1000}"
     restart: unless-stopped

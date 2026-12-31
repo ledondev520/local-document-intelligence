@@ -1,7 +1,7 @@
 # Einmalig ausführen; LDI_PARENT muss vorhanden sein, installation darin noch nicht.
 services:
   setup:
-    image: ${LDI_IMAGE:-ldi-office:local}
+    image: ${LDI_IMAGE:-ldi-portable:local}
     user: "${LDI_UID:-1000}:${LDI_GID:-1000}"
     read_only: true
     network_mode: none

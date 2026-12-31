@@ -39,6 +39,6 @@ den gesonderten Mac-Dienst verwenden. Docling/Tesseract ist die Linux-Basis.
 Modelle müssen passend zur Version separat bereitgestellt werden.
 
 Synthetische Tests, tatsächliche Engine-Läufe mit synthetischen PDFs und die
-Live-Abnahme mit Büro-Diensten sind unterschiedliche Nachweise.
-Die Linux/AMD64-, Netzwerk-, Rechte- und Restore-Abnahme am Bürostandort bleibt
+Live-Abnahme mit externen Diensten sind unterschiedliche Nachweise.
+Die Linux/AMD64-, Netzwerk-, Rechte- und Restore-Abnahme in der Zielumgebung bleibt
 vor regulärer Nutzung erforderlich. Siehe [Release-Vorbereitung](release-vorbereitung.md).

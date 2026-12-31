@@ -51,7 +51,7 @@ Mit ausschließlich synthetischer Konfiguration in einem temporären Datenordner
 - Testcontainer anschließend beendet und entfernt.
 
 Das war ein echter Container-/Anmeldungstest, aber kein neuer OCR-Qualitätsvergleich
-und keine Live-Abnahme der Büro-Dienste. Synthetische Softwaretests prüfen
+und keine Live-Abnahme der externen Dienste. Synthetische Softwaretests prüfen
 zusätzlich Profilwechsel, Berechtigungen, Quellenherkunft und Erhalt manueller Werte.
 Ruff, Mypy und die JavaScript-Prüfungen sind bestanden. Die abschließende
 Exportsuite umfasst 219 synthetische Tests; sieben Live-Tests bleiben ausgeschlossen.
@@ -62,7 +62,7 @@ Keine allgemeine Garantie der Geheimnisfreiheit oder vollständige
 Schwachstellen-/Lizenzprüfung aller Abhängigkeiten. Der eigene Code steht unter
 MIT; die gekennzeichneten Paperless-Templates bleiben GPLv3.
 
-Offen bleiben Linux/AMD64, die reale Büro-Proxy-/Mac-/Modellserver-/Paperless-Kette,
+Offen bleiben Linux/AMD64, die reale Anbindung von Proxy, Mac, Modellserver und Paperless,
 ein vollständiger Restore am Zielstandort und ein gesonderter
 Abhängigkeits-/Image-Sicherheitsscan. Erst danach sollte die öffentliche
 Testversion freigegeben werden. Siehe `release-vorbereitung.md`.

@@ -1,7 +1,7 @@
 # Separater Stack für vorhandenes Traefik-Netz; TLS endet am bestehenden HAProxy.
 services:
   ldi:
-    image: ${LDI_IMAGE:-ldi-office:local}
+    image: ${LDI_IMAGE:-ldi-portable:local}
     init: true
     user: "${LDI_UID:-1000}:${LDI_GID:-1000}"
     restart: unless-stopped

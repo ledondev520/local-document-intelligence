@@ -46,7 +46,7 @@ class Queue:
                         (Job.state == "running") & (Job.lease_until <= now),
                     ),
                 )
-                .order_by(Job.available, Job.created)
+                .order_by(Job.stage.like("embed:%"), Job.available, Job.created)
                 .with_for_update(skip_locked=True)
                 .limit(1)
             )

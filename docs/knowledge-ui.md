@@ -199,3 +199,17 @@ E5-Vektoren bleiben mit den Vorgaben nutzbar.
 
 Vor dem Wechsel auf eine ältere Version beide Schlüssel aus der YAML entfernen.
 Ältere Versionen lehnen unbekannte Einstellungen beim Start ab.
+
+### Semantischen Index vorbereiten
+
+Bei konfigurierten Embeddings erzeugt die Freigabe einen dauerhaften Auftrag für
+den normalen `ldi worker`. Er bearbeitet je Durchgang bis zu 16 fehlende Abschnitte
+nach den übrigen Aufträgen. Die Freigabe wartet auf keinen Modellaufruf.
+
+Für Altbestand und nach Modell- oder Präfixwechsel einmal `ldi embed` im selben
+Betriebskontext mit demselben Datenverzeichnis wie die Suche ausführen.
+Der Befehl berücksichtigt aktive, freigegebene Dokumente in den Bereichen der
+konfigurierten Konten. Er meldet nur Zähler für Dokumente und neue Abschnitte.
+Nach Abbruch denselben Befehl erneut ausführen. Fertige Stapel bleiben erhalten.
+Bei mehr als 16 fehlenden Abschnitten im Suchbereich meldet die Suche den
+unvollständigen Index. Dann den Worker abwarten oder den Bestand vorbereiten.

@@ -65,6 +65,18 @@ class Worker:
                     self.docling_check(job, doc)
                 elif job.stage in {"classify", "classify:joint"}:
                     self.classify(job, doc)
+                elif job.stage.startswith("embed:"):
+                    from ldi.precompute import process
+
+                    process(
+                        self.cfg,
+                        self.sessions,
+                        job.document_id,
+                        job.generation,
+                        job.stage,
+                        self.queue,
+                        job,
+                    )
                 elif job.stage.startswith("sync:"):
                     self.sync(job, doc)
                 elif job.stage == "archive":
@@ -269,6 +281,10 @@ class Worker:
                 d.review_status = "pending"
             run = s.get(Run, (d.id, d.generation))
             run.coverage = proposal["coverage"]
+            if d.review_status == "approved":
+                from ldi.precompute import enqueue
+
+                enqueue(s, d, self.cfg)
 
         self.queue.finish(job, persist)
 

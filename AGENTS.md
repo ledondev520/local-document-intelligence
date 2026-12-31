@@ -3,7 +3,9 @@
 - Python ausschließlich über Repo-.venv; Lockdatei erhalten.
 - llama.cpp, Hermes-Modellkonfiguration und bestehende Prozesse niemals umkonfigurieren.
 - Kein Ollama, kein Cloud-Fallback, keine automatischen Modell-Downloads.
-- Secrets/echte Dokumente nicht in Git; kein Remote und keine Veröffentlichung.
+- Secrets/echte Dokumente nicht in Git; der private Arbeitsbaum bekommt kein Remote, Veröffentlichung nur über den bereinigten Export.
 - Remote-Schreiboperationen brauchen persistente Outbox; unklarer Uploadausgang darf keinen blinden Retry erzeugen.
 - Rechte und aktive Generation vor Ausgabe prüfen; manuelle Reviewwerte erhalten.
 - Tests mit synthetischen Daten; Live-Abnahme und Fake-Tests getrennt ausweisen.
+- Aufgaben als GitHub-Issues, Änderungen als PR; Ablauf in docs/zusammenarbeit.md. Vor jedem Export zusammengeführte PRs von GitHub übernehmen.
+- GitHub ist öffentlich: keine internen Hostnamen, IP-Adressen, Tokens oder Personennamen in Issues, PRs und Commits.

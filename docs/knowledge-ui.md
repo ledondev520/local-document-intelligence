@@ -108,8 +108,14 @@ unveränderten vollständigen Belege bleiben in der Antwort verfügbar.
 `embedding_artifacts` bezeichnet einen bereits vorhandenen lokalen E5-Modellordner.
 Die Implementierung nutzt Transformers mit `local_files_only=True`, gesperrtem
 Remote-Code, E5-Query-/Passage-Präfixen und maskiertem Mean-Pooling. Alternativ
-kann ein lokaler OpenAI-kompatibler Embedding-Server über `embedding_base` und
+kann ein eigener OpenAI-kompatibler Embedding-Server über `embedding_base` und
 `embedding_model` konfiguriert werden; auch dieser erhält die E5-Präfixe.
+Außerhalb von localhost sind HTTPS und der genaue Ursprung einschließlich
+eines expliziten Ports in `remote_allowlist` erforderlich. Die Basis endet
+auf `/v1`. Nur einen vertrauenswürdigen Dienst verwenden, da Fragen und
+freigegebene Passagen übertragen werden. Ohne `embedding_token` entfällt
+der Authorization-Header. Bei HTTP-Fehlern meldet die API
+`embedding_unavailable` (503).
 Kein Download beim Anfragen, kein Cloud-Fallback. Fehlt die Konfiguration, zeigt
 die GUI Wortsuche an; schlägt ein konfiguriertes Modell fehl, wird die Anfrage
 als Fehler beendet und nicht still auf Wortsuche umgestellt.

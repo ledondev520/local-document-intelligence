@@ -109,6 +109,10 @@ class Settings(BaseModel):
             raise ValueError("Remote-MLX benötigt den authentifizierten Mac-OCR-Dienst")
         if self.apple_ocr_url and len(self.apple_ocr_token.get_secret_value()) < 32:
             raise ValueError("Apple-OCR benötigt ein privates Token mit mindestens 32 Zeichen")
+        self.validate_endpoints()
+        return self
+
+    def validate_endpoints(self):
         for name in (
             "chat_base",
             "embedding_base",
@@ -122,8 +126,9 @@ class Settings(BaseModel):
                 continue
             p = urlsplit(value)
             if (
-                p.username
-                or p.password
+                not p.hostname
+                or p.username is not None
+                or p.password is not None
                 or p.query
                 or p.fragment
                 or p.scheme not in {"http", "https"}
@@ -142,6 +147,9 @@ class Settings(BaseModel):
             setattr(self, name, value.rstrip("/"))
         if bool(self.embedding_base) != bool(self.embedding_model):
             raise ValueError("Embedding-Basis und Modell gemeinsam setzen")
+
+    @model_validator(mode="after")
+    def validate_artifacts(self):
         if self.embedding_artifacts:
             self.embedding_artifacts = self.embedding_artifacts.expanduser().resolve()
             if not self.embedding_artifacts.is_dir() or self.embedding_base:

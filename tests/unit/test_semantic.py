@@ -299,3 +299,37 @@ def test_embedding_worker(env, processed, principal, monkeypatch, change):
         output = []
         backfill(cfg, sessions, output.append)
         assert output[-1] == dict(total=1, checked=1, skipped=0, created=0)
+
+
+def test_binary_cache_matches_scalar_ranking_across_blocks(env):
+    from contextlib import closing
+    from random import Random
+
+    cfg, _ = env
+    rng = Random(27)
+    rows = [normalize([rng.uniform(-1, 1) for _ in range(32)]) for _ in range(520)]
+    rows[513] = rows[0]
+    q = rows[0]
+
+    class Model:
+        identity = "synthetic-f32"
+
+        def encode(self, texts, query=False):
+            return [q] if query else [rows[int(t)] for t in texts]
+
+    search = SemanticRetriever(cfg, Model())
+    old = search.root / "vectors.sqlite3"
+    old.write_bytes(b"synthetic legacy cache")
+    sources = [source(str(i), str(i)) for i in range(len(rows))]
+    search.precompute(sources, lambda: True, lambda n: None)
+    expected = sorted(
+        range(len(rows)),
+        key=lambda i: sum(a * b for a, b in zip(q, rows[i], strict=True)),
+        reverse=True,
+    )
+    assert [int(r["id"]) for r in search.rank("query", sources, len(rows))] == expected
+    with closing(search._connect()) as db:
+        assert db.execute(
+            "SELECT DISTINCT typeof(vector),length(vector) FROM vectors"
+        ).fetchall() == [("blob", 128)]
+    assert old.read_bytes() == b"synthetic legacy cache"

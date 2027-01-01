@@ -39,6 +39,12 @@ def connect():
     return cfg, engine, sessions
 
 
+def emit_scan_result(result, watch: bool) -> None:
+    """Keep idle watch cycles quiet while preserving one-shot JSON output."""
+    if result or not watch:
+        output(result)
+
+
 def request(method, path, payload=None, params=None):
     cfg = load_client()
     try:
@@ -273,7 +279,7 @@ def scan(watch: bool = False):
         scanner.scan()
         time.sleep(cfg.stable_seconds)
         while not stopped:
-            output(scanner.scan())
+            emit_scan_result(scanner.scan(), watch)
             if not watch:
                 break
             changed.wait(cfg.scan_interval)

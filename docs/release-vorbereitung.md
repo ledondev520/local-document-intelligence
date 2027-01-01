@@ -43,7 +43,7 @@ in der laufenden Installation verändert werden.
 
 - Den konkreten Export nochmals manuell prüfen, öffentliche Autorenidentität festlegen.
 - Den Image-Build und Start auf Linux/AMD64 separat abnehmen (ARM64 allein genügt nicht).
-- Büro-Test mit tatsächlichem Proxy, Mac-OCR, Modellserver und Paperless durchführen.
+- Integrationstest mit tatsächlichem Proxy, Mac-OCR, Modellserver und Paperless durchführen.
 - Backup und Restore in einer getrennten Installation prüfen.
 - Abhängigkeiten und Image mit einem geeigneten Schwachstellen-/Lizenzscanner prüfen.
 - Release als Testversion kennzeichnen und bekannte Einschränkungen nennen.

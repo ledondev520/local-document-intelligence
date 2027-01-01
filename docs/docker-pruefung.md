@@ -28,9 +28,9 @@ mit, auch wenn diese CPU-Konfiguration keine GPU durchreicht. Ausreichenden
 Plattenplatz einplanen. Ein gesondert gepinntes schlankeres CPU-Abhängigkeitsprofil
 ist nicht Bestandteil dieser ersten Fassung.
 
-## Noch im Büro abzunehmen
+## Noch in der Zielumgebung abzunehmen
 
-- Externer Chat-/Embedding-Server mit echtem Büro-DNS, TLS und Modell-ID.
+- Externer Chat-/Embedding-Server mit DNS der Zielumgebung, TLS und Modell-ID.
 - Paperless-Übertragung mit den Rechten des dortigen Dienstkontos.
 - Ende-zu-Ende-Qualität mit repräsentativen Dokumenten nach synthetischer Erstabnahme.
 - Vollständige Wiederherstellung in eine getrennte Installation.
@@ -56,5 +56,5 @@ Daten, keine Qualitätsgarantie für beliebige Rechnungen oder Scans.
 - Server-Deduplizierung, Authentifizierung, Persistenz, Provenienzprüfung und
   unterbliebener Blind-Retry nach verlorener Antwort mit synthetischen Tests.
 
-Nicht live abgenommen: Büro-Mac, dessen Zertifikat/Firewall, Büro-DNS und die
+Nicht live abgenommen: Mac, dessen Zertifikat/Firewall, DNS der Zielumgebung und die
 reale HAProxy-/Traefik-Kette. Die Tests ersetzen diese Standortabnahme nicht.

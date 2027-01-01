@@ -1,4 +1,4 @@
-"""Privates Büro-Datenverzeichnis erzeugen; keine Downloads und kein Überschreiben."""
+"""Privates Datenverzeichnis erzeugen; keine Downloads und kein Überschreiben."""
 
 from __future__ import annotations
 
@@ -84,7 +84,7 @@ def initialize(
     path = destination / "config/server.yaml"
     path.write_text(yaml.safe_dump(cfg, sort_keys=False))
     path.chmod(0o600)
-    print("Privates Büro-Verzeichnis angelegt. Modelle separat bereitstellen; siehe Anleitung.")
+    print("Privates Datenverzeichnis angelegt. Modelle separat bereitstellen; siehe Anleitung.")
 
 
 def main():

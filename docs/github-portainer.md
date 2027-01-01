@@ -41,7 +41,7 @@ Package-Sichtbarkeit und einen anonymen Image-Abruf prüfen.
 
 Bewusst einen neuen geprüften Versions-Tag und das entsprechende Image wählen.
 Keine automatischen Updates einrichten, solange Migration und Wiederherstellung
-am Bürostandort nicht abgenommen sind. Stackname und Datenvolume beibehalten.
+in der Zielumgebung nicht abgenommen sind. Stackname und Datenvolume beibehalten.
 Erst sichern, dann laufende Aufträge abschließen und pausieren.
 
 Ein fehlgeschlagener Image-Push wird nicht blind wiederholt. Zuerst den
@@ -52,7 +52,7 @@ Versions-Tag ist einem unklaren Überschreiben einer bestehenden Version vorzuzi
 
 Container-Smokes arbeiten mit synthetischen Daten und prüfen Start, Anmeldung,
 OCR-Profil-API und Neustart. Sie ersetzen keine reale OCR-Qualitätsabnahme,
-keinen Büro-Netzwerktest und keinen vollständigen Schwachstellen-/Lizenzscan
+keinen Netzwerktest und keinen vollständigen Schwachstellen-/Lizenzscan
 aller Abhängigkeiten. Das Image ist noch groß; ein schlankeres CPU-Profil folgt.
 
 Quellen:

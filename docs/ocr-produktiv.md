@@ -65,12 +65,12 @@ neu angestoßen werden. Erfolgreiche Ergebnisse werden wiederverwendet. Bei eine
 neuen Dokumentgeneration wird ein alter laufender Auftrag vor dem Speichern
 abgewiesen. Lese-/Hermes-Konten können keine Nachprüfung starten.
 
-## Büro-Deployment
+## Installation auf einem externen Host
 
 Das Docker-/Portainer-Paket mit authentifizierter Weboberfläche und persistenten
-Daten ist vorbereitet (siehe `docker-buero.md` und
+Daten ist vorbereitet (siehe `docker-installation.md` und
 `portainer-traefik-apple-ocr.md`). Die neue Doppelpipeline ist zunächst lokal
-zu erproben; damit ist noch keine Büro-Abnahme erfolgt.
+zu erproben; damit ist noch keine Abnahme in der Zielumgebung erfolgt.
 
 Apple benötigt macOS. Die bestehende HTTPS-/Token-Anbindung `apple_ocr_url`
 unterstützt jetzt getrennte Aufträge für Apple direkt (`direct`) und Docling
@@ -82,8 +82,8 @@ Die Adresse des Mac-Dienstes bleibt frei konfigurierbar, einschließlich eigener
 MLX läuft nicht im Linux-Container. Für `apple_paddle` auf Linux braucht der
 Worker eine separat installierte Paddle-CPU-Laufzeit und lokale Modelle.
 Das bisherige Docker-Image installiert diese nicht automatisch; eine GPU-/Remote-
-Paddle-Anbindung und deren Büro-Abnahme sind gesonderte nächste Schritte.
-Der externe Büro-Sprachmodellserver bleibt unabhängig davon konfigurierbar.
+Paddle-Anbindung und deren Abnahme in der Zielumgebung sind gesonderte nächste Schritte.
+Der externe Sprachmodellserver bleibt unabhängig davon konfigurierbar.
 
 ## Testnachweise
 

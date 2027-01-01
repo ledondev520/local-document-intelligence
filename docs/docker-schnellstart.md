@@ -11,11 +11,11 @@ Alternativ zu einem freigegebenen [Registry-Image](github-portainer.md) kann
 aus dem geprüften Quellstand gebaut werden:
 
 ```sh
-docker build -f infra/portable/Dockerfile -t ldi-office:local .
-mkdir -p "$HOME/ldi-office"
-chmod 700 "$HOME/ldi-office"
-cp infra/portable/.env.example "$HOME/ldi-office/stack.env"
-chmod 600 "$HOME/ldi-office/stack.env"
+docker build -f infra/portable/Dockerfile -t ldi-portable:local .
+mkdir -p "$HOME/ldi-portable"
+chmod 700 "$HOME/ldi-portable"
+cp infra/portable/.env.example "$HOME/ldi-portable/stack.env"
+chmod 600 "$HOME/ldi-portable/stack.env"
 ```
 
 In `stack.env` die Werte anpassen: `LDI_PARENT` ist der eben erstellte absolute
@@ -26,7 +26,7 @@ Modellname, HTTPS-Adressen und Browserhostname setzen. Keine Beispieldomains üb
 Einmalige Einrichtung, vollständig ohne Netzwerkzugang:
 
 ```sh
-docker compose --env-file "$HOME/ldi-office/stack.env" \
+docker compose --env-file "$HOME/ldi-portable/stack.env" \
   -f infra/portable/compose.setup.yaml run --rm setup
 ```
 
@@ -49,9 +49,9 @@ Apple OCR kann später über `apple_ocr_url`, Token und CA eingebunden werden:
 ## Start hinter dem vorhandenen Traefik
 
 ```sh
-docker compose --env-file "$HOME/ldi-office/stack.env" \
+docker compose --env-file "$HOME/ldi-portable/stack.env" \
   -f infra/portable/portainer-stack.yml up -d
-docker compose --env-file "$HOME/ldi-office/stack.env" \
+docker compose --env-file "$HOME/ldi-portable/stack.env" \
   -f infra/portable/portainer-stack.yml exec ldi \
   python -m ldi.container_runtime --setup-token
 ```
@@ -72,4 +72,4 @@ ersetzt noch keinen vollständigen Konfigurationsassistenten im Browser.
    Image-Rollback verhindern. Im Fehlerfall das zugehörige Backup verwenden.
 
 Das lokale Desktop-Stack-Backup ist im Container nicht verfügbar. Die
-[Datenordner- und Paperless-Sicherung](docker-buero.md) bleibt erforderlich.
+[Datenordner- und Paperless-Sicherung](docker-installation.md) bleibt erforderlich.

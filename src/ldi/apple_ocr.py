@@ -354,7 +354,7 @@ def main():
 
     from ldi.config import load_settings
 
-    parser = argparse.ArgumentParser(description="Apple-OCR-Dienst auf dem Büro-Mac")
+    parser = argparse.ArgumentParser(description="Apple-OCR-Dienst auf dem Mac")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8094)
     parser.add_argument("--cert", type=Path)

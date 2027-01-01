@@ -81,13 +81,13 @@ GitHub-Ablage wäre eine gesondert ausdrücklich zu beauftragende Änderung.
 | Ziel | Nötige Anpassungen |
 |---|---|
 | Zweiter Mac, nur dort lokal genutzt | Python-Umgebung aus Lockdatei neu aufbauen; Docker-Stack installieren; Pfade, Modelladressen und Secrets neu einrichten; Modellgewichte gezielt übertragen; OCR und vollständigen Import-/Freigabeablauf testen |
-| Büro-Mac als gemeinsamer Server | Zusätzlich HTTPS-Zugang über Reverse Proxy, konfigurierbare URLs, Host-/Origin-Prüfung, sichere Cookies, zuverlässiger Hintergrundstart sowie persönliche Benutzer/Rollen und gegebenenfalls OIDC-SSO |
+| Mac als gemeinsamer Server | Zusätzlich HTTPS-Zugang über Reverse Proxy, konfigurierbare URLs, Host-/Origin-Prüfung, sichere Cookies, zuverlässiger Hintergrundstart sowie persönliche Benutzer/Rollen und gegebenenfalls OIDC-SSO |
 | Linux-/Windows-Server | Zusätzlich Apple-Vision-Abhängigkeit im OCR-Adapter ersetzen und OCR-/Tabellenqualität neu abnehmen; Mac-spezifischen Starter und Prozessstart ersetzen. Alternativ OCR auf einem separaten Mac lassen, wofür eine explizite sichere Worker-Anbindung nötig wäre |
 
 Nicht einfach die Ports im Netzwerk öffnen. LDI bindet derzeit an Loopback;
 Host- und Origin-Prüfungen sowie mehrere Navigationslinks erwarten lokale
-Adressen. Für einen Browser auf einem Büro-PC bezeichnet `127.0.0.1` diesen
-Büro-PC und nicht den Server. Cookie-Transport und Login-Weiterleitungen müssen
+Adressen. Für einen Browser auf einem Client bezeichnet `127.0.0.1` diesen
+Client und nicht den Server. Cookie-Transport und Login-Weiterleitungen müssen
 für den tatsächlichen HTTPS-Ursprung ausgelegt werden. Datenbank und Modellports
 sollten nicht direkt für die Benutzeroberflächen erreichbar sein müssen.
 
@@ -100,7 +100,7 @@ lässt sich ohne Modell-/Parallelitätsentscheidung nicht seriös zusagen.
 
 ## Weitergabe oder Umzug unterscheiden
 
-**Neue, leere Büroinstallation:** Code, geprüfte Modellpakete und bewusst
+**Neuinstallation:** Code, geprüfte Modellpakete und bewusst
 freigegebene Taxonomie-Grundstruktur übertragen. Neue Secrets, neues Paperless-
 Dienstkonto und eigene Dokumentbereiche. Keine privaten Archivdaten mitnehmen.
 
@@ -123,4 +123,4 @@ Ein überprüfbares Installationspaket für einen zweiten Mac erstellen:
 konfigurierbare Basis-URLs, Start als Hintergrunddienst, aktuelle Einrichtungs-
 und Wiederherstellungsanleitung, saubere Trennung von Code und privaten Daten,
 anschließend Abnahme mit synthetischen Dokumenten. Erst danach Netzwerkzugriff
-und persönliche Büro-Konten bzw. gemeinsame Paperless-Anmeldung ergänzen.
+und persönliche Benutzerkonten bzw. gemeinsame Paperless-Anmeldung ergänzen.

@@ -10,12 +10,12 @@ nicht für einen Swarm-Cluster.
 Das Image muss auf dem Zielhost vorhanden sein oder aus der freigegebenen
 [GitHub Container Registry](github-portainer.md) kommen. Ein noch laufender
 Build oder ein vorhandener Git-Tag allein genügt nicht.
-Ein auf einem Mac lokal gebautes Image ist nicht automatisch im Büro verfügbar.
+Ein lokal gebautes Image ist nicht automatisch auf dem Zielhost verfügbar.
 ARM64 und AMD64 sind getrennte Zielarchitekturen.
 
 Für einen lokalen Test aus dem Quellpaket:
 ```sh
-docker build -f infra/portable/Dockerfile -t ldi-office:portainer .
+docker build -f infra/portable/Dockerfile -t ldi-portable:portainer .
 ```
 
 Das ist vorerst der einmalige vorbereitende Schritt. Mit einem späteren
@@ -30,7 +30,7 @@ Unter **Environment variables** setzen:
 
 | Variable | Wert |
 |---|---|
-| `LDI_IMAGE` | Vorhandenes Image, z. B. `ldi-office:portainer`; später Registry-Tag |
+| `LDI_IMAGE` | Vorhandenes Image, z. B. `ldi-portable:portainer`; später Registry-Tag |
 | `LDI_HOST` | Eigener Browserhostname ohne https:// |
 | `LDI_CHAT_BASE` | HTTPS-Adresse des vorhandenen Modellservers, mit /v1 |
 | `LDI_CHAT_MODEL` | Exakte Modell-ID dieses Servers |

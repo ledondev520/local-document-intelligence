@@ -57,7 +57,10 @@ def run():
         try:
             for command in commands:
                 children.append(subprocess.Popen(command))
-            print("LDI-Container gestartet. Passwort-Einrichtung siehe Büro-Anleitung.", flush=True)
+            print(
+                "LDI-Container gestartet. Passwort-Einrichtung siehe Installationsanleitung.",
+                flush=True,
+            )
             while not stopped:
                 if any(p.poll() is not None for p in children):
                     raise RuntimeError("LDI-Teildienst beendet; Container wird geordnet beendet")

@@ -36,6 +36,7 @@ def test_https_browser_and_role_boundaries(env):
         for path in ("/", "/admin", "/ocr", "/ask", "/taxonomy"):
             result = client.get(path)
             assert result.status_code == 200, (path, result.text)
+            assert result.text.count('src="/auth.js"') == 1
             assert "http://127.0.0.1:809" not in result.text
         assert client.get("/admin-backend/v1/admin/status").status_code == 200
         assert client.post("/admin-backend/v1/control/pause").status_code == 403
@@ -61,3 +62,10 @@ def test_https_browser_and_role_boundaries(env):
         )
         assert client.post("/auth/logout", headers={"Origin": cfg.public_origin}).status_code == 200
         assert client.get("/admin-backend/v1/admin/status").status_code == 401
+        for path in ("/", "/admin", "/ocr", "/ask", "/taxonomy"):
+            assert (
+                client.get(
+                    path, headers={"Accept": "text/html"}, follow_redirects=False
+                ).status_code
+                == 303
+            )

@@ -43,7 +43,14 @@ def page_html(cfg, filename):
     if cfg.public_origin:
         for port, path in ((8091, "/ocr"), (8092, "/"), (8093, "/admin")):
             html = html.replace(f"http://127.0.0.1:{port}/", path)
-    return html
+    link = ""
+    if cfg.paperless_enabled:
+        url = cfg.paperless_browser_base or cfg.paperless_base
+        link = (
+            f'<a class="paperless-home" href="{escape(url.rstrip("/"))}/" '
+            'target="_blank" rel="noopener noreferrer" aria-label="Paperless in neuem Tab öffnen">Paperless ↗</a>'
+        )
+    return html.replace("__PAPERLESS_LINK__", link)
 
 
 def asset_js(cfg, filename):

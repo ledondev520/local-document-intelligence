@@ -53,3 +53,18 @@ def test_navigation_identical_routes_and_active_page(env):
             page_html(cfg.model_copy(update={"public_origin": "https://ldi.example.test"}), page)
         )
         assert [a["href"] for a in public.links] == ["/", "/ask", "/taxonomy", "/admin", "/ocr"]
+
+
+def test_paperless_header(env):
+    cfg, _ = env
+    for page in PAGES:
+        assert 'class="paperless-home"' not in page_html(cfg, page)
+        active = cfg.model_copy(
+            update={"paperless_enabled": True, "paperless_base": "https://api.example.test"}
+        )
+        assert 'href="https://api.example.test/"' in page_html(active, page)
+        active.paperless_browser_base = "https://archive.example.test"
+        html = page_html(active, page)
+        assert html.count('href="https://archive.example.test/"') == 1
+        assert "https://api.example.test" not in html
+        assert 'rel="noopener noreferrer"' in html

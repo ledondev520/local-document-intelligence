@@ -68,3 +68,37 @@ explizit die neue Modellgeneration. Dazu muss `paddle_artifacts` den passenden
 lokalen Modellbestand einschließlich `PP-DocLayoutV3` enthalten. Fehlende
 Gewichte führen zu einem Einrichtungsfehler, niemals zu einem automatischen
 Download. Verfügbare Produktionsprofile: [OCR-Profile](ocr-profile.md).
+
+## Manuelle Versionsprüfung
+
+Unter **Administration → Updates** zuerst „Externe Versionsprüfung erlauben“
+aktivieren und dann „Jetzt prüfen“ wählen. Die Freigabe ist anfangs ausgeschaltet
+und gilt für die Installation. Das Öffnen der Seite liest nur lokale Daten.
+Die Prüfung läuft ausschließlich auf Anforderung über den Operatorzugang.
+Das Abschalten verhindert weitere Prüfungen und lässt den letzten Stand sichtbar.
+
+| Komponente | Herkunft der installierten Version |
+|---|---|
+| LDI | Version des laufenden Python-Pakets |
+| Docling und PaddleOCR | Paketmetadaten der LDI-Laufzeit, sofern installiert |
+| Paperless-ngx | Bei aktivierter Integration der Antwortheader `X-Version` von `/api/` |
+| LDI Mac OCR | Bei konfiguriertem Dienst das Feld `ldi_version` aus `/lab-capabilities` |
+
+Der Vergleich für den Mac-Dienst betrifft die LDI-Softwareversion. Installer-Build,
+Modellgewichte und Pakete anderer Python-Umgebungen werden nicht verglichen.
+Ältere Dienste ohne Versionsangabe erscheinen als unbekannt.
+
+Die Prüfung liest über die [GitHub-Releases-API](https://docs.github.com/en/rest/releases/releases)
+jeweils bis zu 30 Releases derselben vier öffentlichen Projekte
+`pipedreams-zz/local-document-intelligence`, `docling-project/docling`,
+`PaddlePaddle/PaddleOCR` und `paperless-ngx/paperless-ngx`.
+Die ausgehende IP-Adresse ist für GitHub sichtbar. Die Anfragen enthalten keine
+Dokumente, Kontodaten oder Versionsliste der Installation. Konfigurierte
+Dienstzugänge bleiben auf den jeweiligen Dienst beschränkt.
+
+Verglichen wird die höchste auswertbare Version pro Kanal. Ein Strich bedeutet
+fehlende Angaben. Der Zeitpunkt der letzten vollständigen Prüfung bleibt bei
+Teilfehlern erhalten. Auszüge aus den neuesten Release-Hinweisen werden nach
+Stichwörtern gruppiert und können unvollständig sein. Prüfe vor einem Upgrade
+auch die verlinkten Originalhinweise und übersprungene Zwischenversionen.
+Die Funktion verändert keine Software und startet keine Dienste neu.

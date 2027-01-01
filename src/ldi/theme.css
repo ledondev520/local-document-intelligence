@@ -221,3 +221,33 @@ body:has(#model-lab) main>section+section::before,body:has(#model-lab) main>sect
 #layout-junctions path{fill:none;stroke:currentColor;stroke-width:1;vector-effect:non-scaling-stroke}
 @media(max-width:960px){:root{--page-rail:20px;--page-pad:20px}}
 @media(max-width:650px){:root{--page-rail:10px;--page-pad:16px}header.app-header>.app-title-row{padding-inline:12px;gap:8px}.app-header .page-actions{padding-inline:12px}body:has(>.app-header) .work-heading{padding-block:24px}}
+
+/* Gemeinsame Feldmaße und Titelaktionen der fünf Arbeitsbereiche */
+body:has(>.app-header){--field-height:36px;--field-gap:8px}
+body:has(>.app-header) :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden],[type=color]),select){
+  box-sizing:border-box;height:var(--field-height);min-height:var(--field-height);
+  padding-block:5px;max-width:100%;min-width:0
+}
+body:has(>.app-header) :is(.document-filters,.filter-row,.controls,.lab-controls,.page-actions,.title-actions) button:not(#theme-toggle){
+  box-sizing:border-box;min-height:var(--field-height);margin-block:0;padding-block:6px
+}
+body:has(>.app-header) :is(.document-filters label,.filter-row label:not(.check),.controls>div){
+  display:flex;flex-direction:column;gap:var(--field-gap);min-width:0;max-width:100%
+}
+body:has(>.app-header) :is(.document-filters,.filter-row,.controls) :is(label,input,select){margin-block:0}
+body:has(>.app-header) .filter-row label{min-width:min(160px,100%)}
+body:has(>.app-header) .filter-row .check{min-height:var(--field-height)}
+body:has(#run) .controls #file{padding:0 8px 0 0;line-height:34px;width:100%}
+body:has(#run) .controls #file::file-selector-button{height:100%;padding-block:0;vertical-align:top}
+.workspace>aside #documents>p,.catalogue-list #entries>p{margin:0;padding:16px;line-height:1.55}
+.app-header .title-actions .paperless-home{
+  display:inline-flex;align-items:center;min-height:var(--field-height);padding-inline:6px;
+  font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;color:var(--muted)
+}
+.app-header .title-actions .paperless-home:hover{color:var(--accent)}
+.app-header .title-actions :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:600px){
+  header.app-header>.app-title-row{grid-template-columns:auto minmax(0,1fr)}
+  .app-header .title-actions{grid-column:1/-1;justify-content:flex-end;flex-wrap:wrap}
+  .app-header .title-actions .paperless-home{margin-right:auto}
+}

@@ -70,3 +70,64 @@ $('ocr-profile-save').onclick=async()=>{
  finally{busy=false;updateOCRProfile()}
 };
 loadOCRProfiles();
+
+function releaseLink(item){
+ const link=node('a',item.tag+' ↗');
+ link.href=item.url;
+ link.target='_blank';
+ link.rel='noopener noreferrer';
+ return link;
+}
+
+function renderUpdates(state){
+ const date=value=>value?new Date(value).toLocaleString('de-DE'):'noch nie';
+ $('updates-enabled').checked=state.enabled;
+ $('updates-status').textContent=(state.enabled?'':'Externe Prüfung aus. ')+
+  'Letzte Prüfung · '+date(state.checked)+' · Zuletzt vollständig erfolgreich · '+date(state.successful);
+ const rows=$('update-rows'),notes=$('update-notes');
+ rows.replaceChildren();
+ notes.replaceChildren();
+ for(const entry of state.rows){
+  const row=node('tr');
+  row.append(node('td',entry.name),node('td',entry.installed||'Unbekannt'));
+  for(const key of ['stable','preview']){
+   const cell=node('td'),item=entry.channels[key];
+   if(item)cell.append(releaseLink(item));else cell.textContent='—';
+   row.append(cell);
+   if(!entry.updates.includes(key))continue;
+   const details=node('details');
+   details.append(node('summary',entry.name+' · '+item.tag+(key==='preview'?' · Vorabversion':'')));
+   let found=false;
+   for(const [group,title] of [['migration','Kompatibilität und Migration'],['features','Neue Funktionen'],['fixes','Fehlerbehebungen']]){
+    if(!item.notes[group].length)continue;
+    found=true;
+    const list=node('ul');
+    for(const text of item.notes[group])list.append(node('li',text));
+    details.append(node('h3',title),list);
+   }
+   if(!found)details.append(node('p','Keine zugeordneten Hinweise verfügbar.'));
+   details.append('Vollständige Release-Hinweise · ',releaseLink(item));
+   notes.append(details);
+  }
+  row.append(node('td',entry.status));
+  rows.append(row);
+ }
+}
+
+async function updateRequest(action){
+ const toggle=$('updates-enabled'),button=$('updates-check');
+ toggle.disabled=button.disabled=true;
+ if(action==='check')$('updates-status').textContent='Versionsquellen werden geprüft …';
+ try{
+  const state=await api('/admin/updates'+(action?'/'+action:''),action?'POST':'GET');
+  renderUpdates(state);
+  button.disabled=!state.enabled;
+ }catch(error){
+  if(action==='enable'||action==='disable')toggle.checked=!toggle.checked;
+  $('updates-status').textContent='Versionsprüfung fehlgeschlagen. '+error.message;
+  button.disabled=!toggle.checked;
+ }finally{toggle.disabled=false}
+}
+$('updates-enabled').onchange=event=>updateRequest(event.target.checked?'enable':'disable');
+$('updates-check').onclick=()=>updateRequest('check');
+updateRequest();

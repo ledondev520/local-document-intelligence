@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, Response
@@ -105,9 +106,26 @@ def create_admin_app(cfg, sessions, token, principal, supervisor=None):
 
     backups = BackupControl(cfg)
 
+    from ldi.updates import check
+
+    @backend.get("/v1/admin/updates")
+    def update_status():
+        return check(cfg, sessions)
+
+    @backend.post("/v1/admin/updates/{action}")
+    def update_action(action: Literal["enable", "disable", "check"]):
+        try:
+            return check(cfg, sessions, action)
+        except PermissionError:
+            raise HTTPException(403, "Versionsprüfung deaktiviert") from None
+
     @backend.get("/v1/admin/backups")
     def backup_status():
-        return {"managed": backups.managed(), "jobs": backups.history(), "host": backups.host_status()}
+        return {
+            "managed": backups.managed(),
+            "jobs": backups.history(),
+            "host": backups.host_status(),
+        }
 
     @backend.post("/v1/admin/backups")
     def backup_start(body: BackupRequest):

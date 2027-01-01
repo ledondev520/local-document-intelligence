@@ -3,3 +3,14 @@
 .document-filters{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:18px 0 10px}.document-filters label{display:flex;flex-direction:column;gap:6px;font-size:11px}.document-filters input,.document-filters select{min-height:32px}.document-filters input[type=search]{width:240px;max-width:100%}.document-table-scroll{overflow-x:auto;margin-top:12px}.document-table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}.document-table th,.document-table td{padding:8px 10px!important;border:0!important;border-bottom:1px solid var(--line)!important;text-align:left;vertical-align:middle}.document-table th{font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--surface)}.document-table tbody tr:hover{background:var(--accent-soft)}.document-name{display:block;max-width:340px;overflow:hidden;text-overflow:ellipsis;font-weight:500}.document-table .document-actions button{padding:5px 8px!important;min-height:28px;font-size:10px!important}.document-actions details{display:inline-block;margin-left:8px;white-space:normal;max-width:280px}.document-actions details p{font-size:12px}.stage-state{font-size:11px;color:var(--muted)}.state-succeeded{color:var(--accent);font-size:14px}.state-failed,.state-needs_review{color:var(--accent)}.document-pagination{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:12px;font-size:12px}.visually-hidden{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:700px){.document-name{max-width:220px}.document-filters input[type=search]{width:100%}.document-filters label:first-child{width:100%}}
 
 #backup-history .backup-path{display:block;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#backup-history .document-actions button{margin:0 6px 0 0}#backup-history .backup-message{display:inline-block;margin-left:8px;white-space:normal;max-width:280px}#backup-history .backup-message summary{font-size:10px;color:var(--muted);cursor:pointer}#backup-history .backup-message p{margin:6px 0;line-height:1.4}#backup-history .backup-table td{font-size:11px}
+
+#updates .update-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#updates .update-actions label{display:flex;align-items:center;gap:8px}
+#updates .update-actions input{width:auto;margin:0}
+#updates .update-scroll{overflow:auto}
+#updates table{width:100%;border-collapse:collapse}
+#updates :is(th,td){text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+#updates a{color:var(--accent)}
+#updates details{padding-block:14px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#updates summary{cursor:pointer}
+body .app-header .page-actions .section-navigation{flex:1 1 auto;min-width:0;flex-wrap:wrap}
